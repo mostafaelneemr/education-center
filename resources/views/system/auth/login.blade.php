@@ -47,7 +47,7 @@
                 <!--begin: Aside content-->
                 <div class="flex-column-fluid d-flex flex-column justify-content-center">
                     <h3 class="font-size-h1 mb-5 text-white">{{ __('Welcome to :name', ['name' => brand_name()]) }}</h3>
-                    <p class="font-weight-lighter text-white opacity-80">{{ __('Attendance, subscriptions, invoices and reports for your nursery in one place.') }}</p>
+                    <p class="font-weight-lighter text-white opacity-80">{{ __('Sessions, attendance, student fees and teacher accounts in one place.') }}</p>
                 </div>
                 <!--end: Aside content-->
 
