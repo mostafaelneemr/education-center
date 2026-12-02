@@ -206,7 +206,7 @@ class EducationalFoundationTest extends TestCase
         $this->assertEquals($groupA->grade_subject_id, $groupB->grade_subject_id);
         $this->assertEquals($groupA->academic_year_id, $groupB->academic_year_id);
         $this->assertEquals($room->id, $groupA->classroom->id);
-        $this->assertEquals($teacher->id, $groupA->teacher->id);
+        $this->assertEquals($teacher->id, $groupA->teacherUser->id);
         $this->assertTrue($room->studyGroups->contains($groupA));
         $this->assertTrue($room->studyGroups->contains($groupB));
     }

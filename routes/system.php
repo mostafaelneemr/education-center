@@ -136,3 +136,16 @@ Route::get('/reports/payments', 'ReportController@payments')->name('system.repor
 Route::get('/reports/summary', 'ReportController@summary')->name('system.reports.summary');
 Route::get('/reports/export/{type}', 'ReportController@export')->name('system.reports.export');
 
+
+// ===================== السنتر التعليمي =====================
+Route::prefix('center')->name('system.center.')->namespace('Center')->group(function () {
+    Route::resource('branches', 'BranchController')->except(['show', 'destroy']);
+    Route::resource('rooms', 'RoomController')->except(['show', 'destroy']);
+    Route::resource('teachers', 'TeacherController')->except(['destroy']);
+    Route::post('teachers/{teacher}/agreements', 'TeacherController@storeAgreement')->name('teachers.agreements.store');
+    Route::resource('groups', 'GroupController')->except(['destroy']);
+    Route::post('groups/{group}/enroll', 'GroupController@enroll')->name('groups.enroll');
+    Route::post('enrollments/{enrollment}/withdraw', 'GroupController@withdraw')->name('enrollments.withdraw');
+    Route::post('enrollments/{enrollment}/transfer', 'GroupController@transfer')->name('enrollments.transfer');
+    Route::resource('students', 'StudentController')->except(['destroy']);
+});

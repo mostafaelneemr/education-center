@@ -13,15 +13,31 @@ class StudyGroup extends GlobalModel
 
     protected $fillable = [
         'code',
+        'branch_id',
         'name_ar',
         'name_en',
         'academic_year_id',
+        'grade_level_id',
+        'subject_id',
         'grade_subject_id',
         'teacher_user_id',
+        'teacher_id',
         'classroom_id',
+        'room_id',
         'max_capacity',
+        'sessions_per_month',
+        'monthly_price',
+        'half_month_price',
+        'session_price',
         'gender_restriction',
         'status',
+        'notes',
+    ];
+
+    public const STATUSES = [
+        'active'    => 'نشطة',
+        'completed' => 'انتهت',
+        'cancelled' => 'ملغاة',
     ];
 
     protected $casts = [
@@ -30,6 +46,15 @@ class StudyGroup extends GlobalModel
         'teacher_user_id'  => 'integer',
         'classroom_id'     => 'integer',
         'max_capacity'     => 'integer',
+        'branch_id'        => 'integer',
+        'grade_level_id'   => 'integer',
+        'subject_id'       => 'integer',
+        'teacher_id'       => 'integer',
+        'room_id'          => 'integer',
+        'sessions_per_month' => 'integer',
+        'monthly_price'    => 'decimal:2',
+        'half_month_price' => 'decimal:2',
+        'session_price'    => 'decimal:2',
     ];
 
     public function getFullNameAttribute(): string
@@ -49,7 +74,61 @@ class StudyGroup extends GlobalModel
 
     public function teacher(): BelongsTo
     {
+        return $this->belongsTo(Teacher::class, 'teacher_id');
+    }
+
+    /** الربط القديم بحساب مستخدم (من نظام الحضانة) */
+    public function teacherUser(): BelongsTo
+    {
         return $this->belongsTo(User::class, 'teacher_user_id');
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
+    }
+
+    public function gradeLevel(): BelongsTo
+    {
+        return $this->belongsTo(GradeLevel::class);
+    }
+
+    public function subject(): BelongsTo
+    {
+        return $this->belongsTo(Subject::class);
+    }
+
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
+    }
+
+    public function enrollments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(GroupEnrollment::class, 'study_group_id');
+    }
+
+    public function activeEnrollments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->enrollments()->where('status', 'active');
+    }
+
+    public function getAvailableSeatsAttribute(): int
+    {
+        return max(0, (int) $this->max_capacity - $this->activeEnrollments()->count());
+    }
+
+    /** سعر الطالب حسب طريقة الدفع */
+    public function priceFor(string $billingType): ?float
+    {
+        $price = match ($billingType) {
+            'monthly'     => $this->monthly_price,
+            'half_month'  => $this->half_month_price,
+            'per_session' => $this->session_price,
+            default       => null,
+        };
+
+        return $price === null ? null : (float) $price;
     }
 
     public function classroom(): BelongsTo

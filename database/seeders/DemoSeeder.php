@@ -40,10 +40,9 @@ class DemoSeeder extends Seeder
 
         DB::transaction(function () {
             $admin = $this->createDemoUser();
-            $year  = $this->createAcademicYear();
-            $classrooms = $this->createClassrooms($year);
-            $plans = $this->createFeePlans();
-            $this->createFamilies($year, $classrooms, $plans, $admin);
+            $this->createAcademicYear();
+            auth('user')->setUser($admin); // ليظهر "بواسطة مدير الديمو" في السجل
+            $this->call(CenterDemoSeeder::class);
         });
     }
 
@@ -55,7 +54,7 @@ class DemoSeeder extends Seeder
         if (CenterProfile::centerName()) {
             return;
         }
-        CenterProfile::save(CenterProfile::KEY_NAME, $this->saudi ? 'مركز براعم المستقبل لضيافة الأطفال' : 'حضانة براعم المستقبل');
+        CenterProfile::save(CenterProfile::KEY_NAME, $this->saudi ? 'سنتر النخبة التعليمي' : 'سنتر النخبة التعليمي');
         CenterProfile::save(CenterProfile::KEY_ADDRESS, $this->saudi ? 'حي الياسمين، الرياض' : 'مدينة نصر، القاهرة');
         CenterProfile::save(CenterProfile::KEY_PHONE, $this->saudi ? '0110000000' : '0220000000');
     }

@@ -1,0 +1,117 @@
+@extends('system.layout')
+
+@section('content')
+@include('system.center.partials.errors')
+<div class="row g-5">
+    <div class="col-xl-4">
+        <div class="card mb-5">
+            <div class="card-body">
+                <div class="fs-2 fw-bolder mb-1">{{ $group->name_ar }}</div>
+                <div class="text-muted mb-5">{{ $group->code }} · {{ \App\Models\StudyGroup::STATUSES[$group->status] ?? $group->status }}</div>
+                <table class="table table-sm mb-0">
+                    <tr><td class="text-muted">الصف</td><td class="fw-semibold">{{ $group->gradeLevel->name_ar ?? '—' }}</td></tr>
+                    <tr><td class="text-muted">المادة</td><td class="fw-semibold">{{ $group->subject->name_ar ?? '—' }}</td></tr>
+                    <tr><td class="text-muted">المدرس</td><td class="fw-semibold">@if($group->teacher)<a href="{{ route('system.center.teachers.show', $group->teacher->id) }}">{{ $group->teacher->name }}</a>@else — @endif</td></tr>
+                    <tr><td class="text-muted">اتفاق المدرس</td><td class="fs-7">{{ $agreement ? $agreement->summary : '—' }}</td></tr>
+                    <tr><td class="text-muted">الفرع / القاعة</td><td>{{ $group->branch->name ?? '—' }} / {{ $group->room->name ?? '—' }}</td></tr>
+                    <tr><td class="text-muted">الطلاب</td><td><span class="badge badge-light-primary">{{ $active->count() }} / {{ $group->max_capacity }}</span></td></tr>
+                    <tr><td class="text-muted">حصص الشهر</td><td>{{ $group->sessions_per_month }}</td></tr>
+                    <tr><td class="text-muted">الأسعار</td><td class="fs-7">
+                        @if($group->monthly_price !== null)<div>شهر: {{ number_format($group->monthly_price, 2) }}</div>@endif
+                        @if($group->half_month_price !== null)<div>نصف شهر: {{ number_format($group->half_month_price, 2) }}</div>@endif
+                        @if($group->session_price !== null)<div>حصة: {{ number_format($group->session_price, 2) }}</div>@endif
+                    </td></tr>
+                </table>
+                <a href="{{ route('system.center.groups.edit', $group->id) }}" class="btn btn-light btn-sm mt-5"><i class="fa fa-edit"></i> تعديل المجموعة</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8">
+        <div class="card mb-5">
+            <div class="card-header border-0 pt-5"><h3 class="card-title fw-bold"><i class="fa fa-user-plus text-primary me-2"></i> تسجيل طالب</h3></div>
+            <div class="card-body pt-0">
+                @if ($group->status !== 'active')
+                    <div class="text-muted">المجموعة غير نشطة.</div>
+                @elseif ($active->count() >= $group->max_capacity)
+                    <div class="alert alert-warning mb-0">المجموعة مكتملة. زوّد السعة من تعديل المجموعة أو سجّل الطالب في مجموعة أخرى.</div>
+                @else
+                    <form method="POST" action="{{ route('system.center.groups.enroll', $group->id) }}" class="row g-3 align-items-end">
+                        @csrf
+                        <div class="col-md-6">
+                            <label class="form-label">الطالب <span class="text-muted fs-8">(طلاب نفس الصف)</span></label>
+                            <select name="child_id" class="form-select form-select-solid" data-control="select2" required>
+                                <option value=""></option>
+                                @foreach ($candidates as $id => $label)<option value="{{ $id }}">{{ $label }}</option>@endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">طريقة الدفع</label>
+                            <select name="billing_type" class="form-select form-select-solid">
+                                @foreach ($billingTypes as $key => $label)
+                                    @if ($group->priceFor($key) !== null)<option value="{{ $key }}">{{ $label }} ({{ number_format($group->priceFor($key)) }})</option>@endif
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3"><button class="btn btn-primary w-100"><i class="fa fa-plus"></i> تسجيل</button></div>
+                    </form>
+                @endif
+            </div>
+        </div>
+
+        <div class="card mb-5">
+            <div class="card-header border-0 pt-5"><h3 class="card-title fw-bold"><i class="fa fa-users text-primary me-2"></i> الطلاب المسجلون ({{ $active->count() }})</h3></div>
+            <div class="card-body pt-0">
+                <table class="table table-row-dashed align-middle gy-3">
+                    <thead><tr class="text-muted fw-bold fs-7"><th>الطالب</th><th>طريقة الدفع</th><th>من</th><th></th></tr></thead>
+                    <tbody>
+                    @forelse ($active as $e)
+                        <tr>
+                            <td><a class="fw-bold" href="{{ route('system.center.students.show', $e->child_id) }}">{{ $e->student->full_name ?? '—' }}</a></td>
+                            <td>{{ $billingTypes[$e->billing_type] ?? $e->billing_type }}</td>
+                            <td>{{ $e->start_date->format('Y-m-d') }}</td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    @if ($otherGroups->isNotEmpty())
+                                    <form method="POST" action="{{ route('system.center.enrollments.transfer', $e->id) }}" class="d-flex gap-1">
+                                        @csrf
+                                        <select name="target_group_id" class="form-select form-select-sm form-select-solid w-150px" required>
+                                            <option value="">نقل إلى…</option>
+                                            @foreach ($otherGroups as $gid => $gname)<option value="{{ $gid }}">{{ $gname }}</option>@endforeach
+                                        </select>
+                                        <button class="btn btn-sm btn-light-primary" title="نقل"><i class="fa fa-exchange-alt"></i></button>
+                                    </form>
+                                    @endif
+                                    <form method="POST" action="{{ route('system.center.enrollments.withdraw', $e->id) }}" onsubmit="return confirm('تسجيل انسحاب الطالب من المجموعة؟')">
+                                        @csrf
+                                        <input type="hidden" name="reason" value="">
+                                        <button class="btn btn-sm btn-light-danger" title="انسحاب"><i class="fa fa-user-minus"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="text-muted">لا يوجد طلاب مسجلون بعد.</td></tr>
+                    @endforelse
+                    </tbody>
+                </table>
+
+                @if ($past->isNotEmpty())
+                    <div class="fw-bold text-muted mt-6 mb-2">طلاب سابقون</div>
+                    <table class="table table-sm align-middle">
+                        @foreach ($past as $e)
+                            <tr>
+                                <td><a href="{{ route('system.center.students.show', $e->child_id) }}">{{ $e->student->full_name ?? '—' }}</a></td>
+                                <td class="text-muted fs-7">{{ \App\Models\GroupEnrollment::STATUSES[$e->status] ?? $e->status }} {{ $e->end_date ? 'في ' . $e->end_date->format('Y-m-d') : '' }}</td>
+                                <td class="text-muted fs-7">{{ $e->end_reason }}</td>
+                            </tr>
+                        @endforeach
+                    </table>
+                @endif
+            </div>
+        </div>
+
+        @include('system.center.partials.history', ['history' => $history])
+    </div>
+</div>
+@endsection

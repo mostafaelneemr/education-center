@@ -22,6 +22,9 @@ class Child extends GlobalModel
     protected $table = 'children';
 
     protected $fillable = [
+        'grade_level_id',
+        'student_phone',
+        'branch_id',
         'first_name_ar',
         'first_name_en',
         'second_name_ar',
@@ -172,6 +175,21 @@ class Child extends GlobalModel
     public function scopeCurrent($query)
     {
         return $query->whereIn('status', self::CURRENT_STATUSES);
+    }
+
+    public function groupEnrollments(): HasMany
+    {
+        return $this->hasMany(GroupEnrollment::class, 'child_id')->orderByDesc('id');
+    }
+
+    public function gradeLevel(): BelongsTo
+    {
+        return $this->belongsTo(GradeLevel::class, 'grade_level_id');
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class, 'branch_id');
     }
 
     public function activeEnrollment(): HasOne

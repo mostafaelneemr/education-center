@@ -6,6 +6,67 @@
         'text' => __('Dashboard'),
     ];
 
+    // ===================== السنتر التعليمي =====================
+    $menu['CenterStudents'] = [
+        'permission' => ['system.center.students.index', 'system.guardian.index'],
+        'icon' => '<i class="fa fa-user-graduate"></i>',
+        'text' => 'الطلاب وأولياء الأمور',
+        'sub' => [
+            [
+                'permission' => ['system.center.students.index'],
+                'url' => route('system.center.students.index'),
+                'text' => 'الطلاب',
+                'icon' => '<i class="fa fa-user-graduate"></i>',
+            ],
+            [
+                'permission' => ['system.guardian.index'],
+                'url' => route('system.guardian.index'),
+                'text' => 'أولياء الأمور',
+                'icon' => '<i class="fa fa-user-friends"></i>',
+            ],
+        ],
+    ];
+
+    $menu['CenterGroups'] = [
+        'permission' => ['system.center.groups.index', 'system.center.teachers.index'],
+        'icon' => '<i class="fa fa-layer-group"></i>',
+        'text' => 'المجموعات والمدرسون',
+        'sub' => [
+            [
+                'permission' => ['system.center.groups.index'],
+                'url' => route('system.center.groups.index'),
+                'text' => 'المجموعات',
+                'icon' => '<i class="fa fa-layer-group"></i>',
+            ],
+            [
+                'permission' => ['system.center.teachers.index'],
+                'url' => route('system.center.teachers.index'),
+                'text' => 'المدرسون',
+                'icon' => '<i class="fa fa-chalkboard-teacher"></i>',
+            ],
+        ],
+    ];
+
+    $menu['CenterSetup'] = [
+        'permission' => ['system.center.branches.index', 'system.center.rooms.index'],
+        'icon' => '<i class="fa fa-building"></i>',
+        'text' => 'الفروع والقاعات',
+        'sub' => [
+            [
+                'permission' => ['system.center.branches.index'],
+                'url' => route('system.center.branches.index'),
+                'text' => 'الفروع',
+                'icon' => '<i class="fa fa-building"></i>',
+            ],
+            [
+                'permission' => ['system.center.rooms.index'],
+                'url' => route('system.center.rooms.index'),
+                'text' => 'القاعات',
+                'icon' => '<i class="fa fa-door-open"></i>',
+            ],
+        ],
+    ];
+
     $menu['ChildrenGuardians'] = [
         'permission' => [
             'system.child.index', 'system.child.show', 'system.child.create', 'system.child.edit',
@@ -309,6 +370,9 @@
 
         ],
     ];
+
+    // شاشات خاصة بالحضانة لا تُستخدم في السنتر (تبقى مساراتها موجودة لحين إزالتها)
+    unset($menu['ChildrenGuardians'], $menu['ClassroomsEnrollments'], $menu['Attendance'], $menu['SubscriptionsPackages']);
 @endphp
 
 @foreach ($menu as $onemenu)
