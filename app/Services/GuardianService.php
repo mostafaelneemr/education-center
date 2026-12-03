@@ -214,6 +214,8 @@ class GuardianService extends BaseService
         DB::beginTransaction();
         try {
             $data = $request->validated();
+            $data['first_name_en'] = $data['first_name_en'] ?? '';
+            $data['last_name_en'] = $data['last_name_en'] ?? '';
             $guardian = Guardian::create($data);
             DB::commit();
             return $guardian;
@@ -229,7 +231,10 @@ class GuardianService extends BaseService
         DB::beginTransaction();
         try {
             $guardian = $this->guardian_repository->find($id);
-            $guardian->update($request->validated());
+            $data = $request->validated();
+            $data['first_name_en'] = $data['first_name_en'] ?? '';
+            $data['last_name_en'] = $data['last_name_en'] ?? '';
+            $guardian->update($data);
             DB::commit();
             return $guardian;
         } catch (\Exception $e) {

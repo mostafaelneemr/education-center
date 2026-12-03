@@ -438,21 +438,25 @@
     }
 
         var search_id = document.getElementById("quick_search_id");
-        search_id.addEventListener("keypress", function(event) {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                QuickSearch();
-            }
+        if (search_id) {
+            search_id.addEventListener("keypress", function(event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    QuickSearch();
+                }
 
-        });
+            });
+        }
 
         var search_name = document.getElementById("quick_search_name");
-        search_name.addEventListener("keypress", function(event) {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                QuickSearch();
-            }
-        });
+        if (search_name) {
+            search_name.addEventListener("keypress", function(event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    QuickSearch();
+                }
+            });
+        }
 
 
     function showDetails($route){

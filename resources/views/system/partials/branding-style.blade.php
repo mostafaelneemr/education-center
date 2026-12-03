@@ -18,4 +18,5 @@
     .btn.btn-primary { background-color: var(--bs-primary); border-color: var(--bs-primary); }
     .btn.btn-primary:hover:not(.btn-active), .btn.btn-primary:focus:not(.btn-active) { background-color: var(--bs-primary-active) !important; }
     .btn.btn-light-primary { background-color: var(--bs-primary-light); color: var(--bs-primary); }
+    #toastr-container.toastr-top-right, #toastr-container.toastr-top-left, .toastr-top-right, .toastr-top-left { top: 76px !important; }
 </style>

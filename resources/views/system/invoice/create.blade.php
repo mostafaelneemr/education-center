@@ -11,6 +11,15 @@
 
     {!! Form::open(['route' => 'system.invoice.store', 'method' => 'POST', 'id' => 'invoiceForm', 'class' => 'form']) !!}
     <div class="card-body border-top p-9">
+        @if($errors->any())
+            <div class="alert alert-danger mb-6">
+                <ul class="mb-0">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         
         <div class="row mb-6">
             <div class="col-lg-6 mb-4">

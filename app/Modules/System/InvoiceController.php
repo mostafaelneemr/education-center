@@ -54,14 +54,10 @@ class InvoiceController extends SystemController
         $result = $this->invoiceService->createInvoice($request->validated());
 
         if ($result['status']) {
-            flash_msg('success', $result['message']);
-            return $this->success(
-                $result['message'],
-                ['url' => route('system.invoice.show', $result['data']->id)]
-            );
+            return $this->respondSuccess($request, $result['message'], route('system.invoice.show', $result['data']->id));
         }
 
-        return $this->fail($result['message']);
+        return $this->respondFail($request, $result['message']);
     }
 
     /**

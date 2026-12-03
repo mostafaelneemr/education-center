@@ -117,6 +117,8 @@ class FeeService extends BaseService
     {
         DB::beginTransaction();
         try {
+            $data = $this->normalizeTaxFields($data);
+
             if (empty($data['code'])) {
                 $data['code'] = FeePackageAddon::generateUniqueCode();
             }
@@ -158,6 +160,8 @@ class FeeService extends BaseService
 
         DB::beginTransaction();
         try {
+            $data = $this->normalizeTaxFields($data);
+
             $fee->update($data);
             DB::commit();
 
@@ -174,6 +178,14 @@ class FeeService extends BaseService
                 'message' => __('فشل تحديث الرسم: ') . $e->getMessage(),
             ];
         }
+    }
+
+    private function normalizeTaxFields(array $data): array
+    {
+        $data['is_taxable'] = !empty($data['is_taxable']) ? 1 : 0;
+        $data['tax_rate'] = $data['is_taxable'] ? (float) ($data['tax_rate'] ?? 0) : 0;
+
+        return $data;
     }
 
     public function destroy($id): array

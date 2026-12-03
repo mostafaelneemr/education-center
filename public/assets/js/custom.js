@@ -184,39 +184,44 @@ function FormSubmit($url, $form_id = 'main-form', $success = null, $error = null
 
         },
         error: function ($response) {
+            var json = $response.responseJSON || null;
+            if (!json && $response.responseText) {
+                try { json = $.parseJSON($response.responseText); } catch (e) { json = null; }
+            }
+            var errMsg = (json && json.message) ? json.message : errorMesg;
 
-             notify($response.responseJSON.message, 'error');
+            notify(errMsg, 'error');
             remove_loading($form_id);
             if ($error) {
                 $error($response);
             }
 
             if(document.querySelector('#' + $form_id + ' #form-alert-message')){
-                pageAlert('#' + $form_id + ' #form-alert-message', 'error', errorMesg, $response.responseJSON.message);
+                pageAlert('#' + $form_id + ' #form-alert-message', 'error', errorMesg, errMsg);
             }else if(document.querySelector('#form-alert-message')){
-                pageAlert('#form-alert-message', 'error', errorMesg, $response.responseJSON.message);
+                pageAlert('#form-alert-message', 'error', errorMesg, errMsg);
             }
 
-            var errors = $.parseJSON($response.responseText);
+            if (json && json.errors) {
+                $.each(json.errors, function (key, value) {
+                    var search = key.includes('.');
+                    if (search) {
 
-            $.each(errors.errors, function (key, value) {
-                var search = key.includes('.');
-                if (search) {
+                        key = key.replace(".", '[')
+                        key = key.replaceAll(".", '][')
+                        key = key + ']';
+                    }
 
-                    key = key.replace(".", '[')
-                    key = key.replaceAll(".", '][')
-                    key = key + ']';
-                }
+                    key = key.replace(/(:|\.|\[|\])/g, '\\$1')
+                    $('#'+$form_id).find('#' + key + '-form-input').addClass('is-invalid');
+                    if(Array.isArray(value) && value[0]){
+                        value = value[0];
+                    }
 
-                key = key.replace(/(:|\.|\[|\])/g, '\\$1')
-                $('#'+$form_id).find('#' + key + '-form-input').addClass('is-invalid');
-                if(value[0]){
-                    value = value[0];
-                }
-
-                $('#'+$form_id).find('#' + key + '-form-error').html(value);
-            });
-            $('.invalid-feedback').css('display', 'block')
+                    $('#'+$form_id).find('#' + key + '-form-error').html(value);
+                });
+                $('.invalid-feedback').css('display', 'block');
+            }
             $("html, body").animate({ scrollTop: 0 }, "fast");
         }
         ,
@@ -730,7 +735,7 @@ function notify(message, type = 'info') {
 
     if (type == 'success') {
         toastr.success(message, success_title);
-    } else if (type == 'error') {
+    } else if (type == 'error' || type == 'danger') {
         toastr.error(message, error_title);
     } else {
         toastr.info(message, info_title);

@@ -345,7 +345,7 @@ class ChildrenAndGuardiansManagementTest extends TestCase
         // Missing required fields on Guardian store
         $gResponse = $this->postJson(route('system.guardian.store'), []);
         $gResponse->assertStatus(422);
-        $gResponse->assertJsonValidationErrors(['first_name_ar', 'first_name_en', 'last_name_ar', 'last_name_en', 'phone_primary']);
+        $gResponse->assertJsonValidationErrors(['first_name_ar', 'last_name_ar', 'phone_primary']);
     }
 
     /**

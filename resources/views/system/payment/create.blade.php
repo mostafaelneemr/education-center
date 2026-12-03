@@ -11,6 +11,15 @@
 
     {!! Form::open(['route' => 'system.payment.store', 'method' => 'POST', 'id' => 'paymentForm', 'class' => 'form']) !!}
     <div class="card-body border-top p-9">
+        @if($errors->any())
+            <div class="alert alert-danger mb-6">
+                <ul class="mb-0">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         
         <div class="row mb-6">
             <div class="col-lg-6 mb-4">
@@ -103,10 +112,10 @@
                             <td>{{ number_format($targetInvoice->total_amount, 2) }}</td>
                             <td class="text-danger fw-bold">{{ number_format($targetInvoice->balance_due, 2) }}</td>
                             <td>
-                                <input type="number" step="0.01" min="0.01" max="{{ $targetInvoice->balance_due }}" 
+                                <input type="number" step="0.01" min="0" max="{{ $targetInvoice->balance_due }}" 
                                        name="allocations[0][allocated_amount]" 
                                        class="form-control form-control-sm alloc-amount" 
-                                       value="{{ $targetInvoice->balance_due }}" required>
+                                       value="{{ $targetInvoice->balance_due }}">
                             </td>
                         </tr>
                     @else
@@ -179,7 +188,7 @@
                         <td>${parseFloat(inv.total_amount).toFixed(2)}</td>
                         <td class="text-danger fw-bold">${parseFloat(inv.balance_due).toFixed(2)}</td>
                         <td>
-                            <input type="number" step="0.01" min="0.01" max="${parseFloat(inv.balance_due).toFixed(2)}"
+                            <input type="number" step="0.01" min="0" max="${parseFloat(inv.balance_due).toFixed(2)}"
                                    name="allocations[${idx}][allocated_amount]"
                                    class="form-control form-control-sm alloc-amount"
                                    placeholder="0.00"

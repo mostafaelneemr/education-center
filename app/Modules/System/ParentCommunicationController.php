@@ -51,14 +51,10 @@ class ParentCommunicationController extends SystemController
         $result = $this->communicationService->sendMessageToGuardian($guardian, $request->validated(), $userId);
 
         if ($result['status']) {
-            flash_msg('success', $result['message']);
-            return $this->success(
-                $result['message'],
-                ['url' => route('system.communication.index')]
-            );
+            return $this->respondSuccess($request, $result['message'], route('system.communication.index'));
         }
 
-        return $this->fail($result['message']);
+        return $this->respondFail($request, $result['message']);
     }
 
     public function bulk(BulkCommunicationFormRequest $request)
@@ -67,14 +63,10 @@ class ParentCommunicationController extends SystemController
         $result = $this->communicationService->sendBulkMessage($request->validated(), $userId);
 
         if ($result['status']) {
-            flash_msg('success', $result['message']);
-            return $this->success(
-                $result['message'],
-                ['url' => route('system.communication.index')]
-            );
+            return $this->respondSuccess($request, $result['message'], route('system.communication.index'));
         }
 
-        return $this->fail($result['message']);
+        return $this->respondFail($request, $result['message']);
     }
 
     public function show($id)

@@ -39,14 +39,10 @@ class FeePackageAddonController extends SystemController
         $result = $this->feeService->store($request->validated());
 
         if ($result['status']) {
-            flash_msg('success', $result['message']);
-            return $this->success(
-                $result['message'],
-                ['url' => route('system.fee.index')]
-            );
+            return $this->respondSuccess($request, $result['message'], route('system.fee.index'));
         }
 
-        return $this->fail($result['message']);
+        return $this->respondFail($request, $result['message']);
     }
 
     public function edit($id)
@@ -59,14 +55,10 @@ class FeePackageAddonController extends SystemController
         $result = $this->feeService->update($id, $request->validated());
 
         if ($result['status']) {
-            flash_msg('success', $result['message']);
-            return $this->success(
-                $result['message'],
-                ['url' => route('system.fee.index')]
-            );
+            return $this->respondSuccess($request, $result['message'], route('system.fee.index'));
         }
 
-        return $this->fail($result['message']);
+        return $this->respondFail($request, $result['message']);
     }
 
     public function destroy($id)

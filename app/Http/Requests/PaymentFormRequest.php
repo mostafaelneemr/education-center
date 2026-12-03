@@ -26,6 +26,33 @@ class PaymentFormRequest extends FormRequest
     }
 
     /**
+     * تجاهل صفوف التخصيص الفارغة أو ذات المبلغ 0 حتى يتمكن الموظف من سداد فاتورة واحدة
+     * فقط من بين عدة فواتير مستحقة لنفس ولي الأمر.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (!is_array($this->allocations)) {
+            return;
+        }
+
+        $filtered = array_values(array_filter($this->allocations, function ($row) {
+            if (!is_array($row)) {
+                return false;
+            }
+            $amount = $row['allocated_amount'] ?? null;
+            if ($amount === null || $amount === '') {
+                return false;
+            }
+
+            return !is_numeric($amount) || (float) $amount !== 0.0;
+        }));
+
+        $this->merge([
+            'allocations' => empty($filtered) ? null : $filtered,
+        ]);
+    }
+
+    /**
      * قواعد التحقق
      */
     public function rules(): array

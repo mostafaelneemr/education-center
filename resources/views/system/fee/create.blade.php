@@ -21,6 +21,15 @@
     @endif
 
     <div class="card-body border-top p-9">
+        @if($errors->any())
+            <div class="alert alert-danger mb-6">
+                <ul class="mb-0">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <div class="row mb-6">
             <div class="col-lg-6 mb-4">
                 <label class="col-form-label required fw-bold fs-6">{{ __('الاسم بالعربية') }}</label>
@@ -62,7 +71,7 @@
 
             <div class="col-lg-4 mb-4" id="tax_rate_div">
                 <label class="col-form-label fw-bold fs-6">{{ __('نسبة الضريبة %') }}</label>
-                {!! Form::number('tax_rate', null, ['class' => 'form-control form-control-solid', 'step' => '0.01', 'min' => '0', 'max' => '100']) !!}
+                {!! Form::number('tax_rate', $isEdit ? $fee->tax_rate : 0, ['class' => 'form-control form-control-solid', 'id' => 'tax_rate_input', 'step' => '0.01', 'min' => '0', 'max' => '100']) !!}
             </div>
 
             <div class="col-lg-4 mb-4">

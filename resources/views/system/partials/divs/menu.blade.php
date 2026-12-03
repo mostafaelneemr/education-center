@@ -44,11 +44,11 @@
     $should_open = '';
     if (isset($array['permission']) && MenuRoute($array['permission'])) {
         $array['class'] .= ' active';
-        $should_open = 'hover show';
+        $should_open = 'here show';
     }
 @endphp
 @if (isset($array['sub']))
-    <div data-kt-menu-trigger="click" class="menu-item here {!! $should_open !!} menu-accordion">
+    <div data-kt-menu-trigger="click" class="menu-item {!! $should_open !!} menu-accordion">
 
 
         <!--begin:Menu link-->
@@ -63,16 +63,11 @@
 
         <!--begin:Menu sub-->
         <div class="menu-sub menu-sub-accordion">
-
-            <!--begin:Menu item-->
-            <div data-kt-menu-trigger="click" class="menu-item here {!! $should_open !!} menu-accordion">
-                @if (isset($array['sub']) && !empty($array['sub']))
-
-                    @foreach ($array['sub'] as $key => $value)
-                        @include('system.partials.divs.menu', ['array' => $value])
-                    @endforeach
-                    @endif
-            </div>
+            @if (isset($array['sub']) && !empty($array['sub']))
+                @foreach ($array['sub'] as $key => $value)
+                    @include('system.partials.divs.menu', ['array' => $value])
+                @endforeach
+            @endif
         </div>
     </div>
 

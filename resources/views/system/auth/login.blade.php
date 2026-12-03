@@ -167,7 +167,6 @@
 
 <!--end::Global Theme Bundle-->
 <!--begin::Page Scripts(used by this page)-->
-<script src="{{('assets/js/login/login.js')}}"></script>
 <script src="{{asset('assets/js/custom.js')}}?v={{time()}}"></script>
 
 <!--end::Page Scripts-->

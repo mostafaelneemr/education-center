@@ -55,14 +55,10 @@ class PaymentController extends SystemController
         $result = $this->paymentService->recordPayment($request->validated());
 
         if ($result['status']) {
-            flash_msg('success', $result['message']);
-            return $this->success(
-                $result['message'],
-                ['url' => route('system.payment.show', $result['data']->id)]
-            );
+            return $this->respondSuccess($request, $result['message'], route('system.payment.show', $result['data']->id));
         }
 
-        return $this->fail($result['message']);
+        return $this->respondFail($request, $result['message']);
     }
 
     /**

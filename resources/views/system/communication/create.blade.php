@@ -27,6 +27,15 @@
     </div>
 
     <div class="card-body border-top p-9">
+        @if($errors->any())
+            <div class="alert alert-danger mb-6">
+                <ul class="mb-0">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <div class="tab-content" id="myTabContent">
             <!-- تبويب الإرسال الفردي -->
             <div class="tab-pane fade show active" id="kt_tab_single" role="tabpanel">

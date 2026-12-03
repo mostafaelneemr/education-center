@@ -81,12 +81,12 @@ class UserService extends BaseService
         ]);
 
         $this->jsColumns([
-            'id' => 'user.id',
-            'name' => 'user.name',
-            'mobile' => 'user.mobile',
+            'id' => 'users.id',
+            'name' => 'users.name',
+            'mobile' => 'users.mobile',
             'permission_group' => 'permission_groups.name',
-            'status' => 'user.status',
-            'created_at' => 'user.date_added',
+            'status' => 'users.status',
+            'created_at' => 'users.created_at',
             'action' => 'action'
         ]);
 
@@ -104,7 +104,7 @@ class UserService extends BaseService
         $query = $this->user_repository->getDataTableQuery();
 
         if (!empty(request()->columns[1]['search']['value'])) {
-            $query = $query->where('name', 'like', '%' . request()->columns[1]['search']['value'] . '%');
+            $query = $query->where('users.name', 'like', '%' . request()->columns[1]['search']['value'] . '%');
         }
 
         $eloquentData = app(Pipeline::class)

@@ -11,6 +11,15 @@
     ]) !!}
 
     <div id="form-alert-message"></div>
+    @if($errors->any())
+        <div class="alert alert-danger mb-5">
+            <ul class="mb-0">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <!--begin::Card 1: Guardian Personal Information-->
     <div class="card mb-5 mb-xl-8">
@@ -45,7 +54,7 @@
 
                 <!-- Names in English -->
                 <div class="col-lg-6 col-md-6 mb-5">
-                    {!! label(__('First Name (English)'), 'required') !!}
+                    {!! label(__('First Name (English)')) !!}
                     {!! Form::text('first_name_en', isset($result) ? $result->first_name_en : old('first_name_en'), [
                         'class' => 'form-control form-control-solid',
                         'id' => 'first_name_en-form-input',
@@ -55,7 +64,7 @@
                 </div>
 
                 <div class="col-lg-6 col-md-6 mb-5">
-                    {!! label(__('Last Name (English)'), 'required') !!}
+                    {!! label(__('Last Name (English)')) !!}
                     {!! Form::text('last_name_en', isset($result) ? $result->last_name_en : old('last_name_en'), [
                         'class' => 'form-control form-control-solid',
                         'id' => 'last_name_en-form-input',

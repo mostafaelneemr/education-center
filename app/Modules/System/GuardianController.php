@@ -35,14 +35,14 @@ class GuardianController extends SystemController
     {
         $guardian = $this->guardian_service->store($request);
         if ($guardian) {
-            flash_msg('success', __('Guardian record created successfully.'));
-            return $this->success(
+            return $this->respondSuccess(
+                $request,
                 __('Guardian record created successfully.'),
-                ['url' => route('system.guardian.show', $guardian->id)]
+                route('system.guardian.show', $guardian->id)
             );
         }
 
-        return $this->fail(__('Sorry, we could not save the guardian record.'));
+        return $this->respondFail($request, __('Sorry, we could not save the guardian record.'));
     }
 
     public function show($id)
@@ -59,14 +59,14 @@ class GuardianController extends SystemController
     {
         $update = $this->guardian_service->update($request, $id);
         if ($update) {
-            flash_msg('success', __('Guardian record updated successfully.'));
-            return $this->success(
+            return $this->respondSuccess(
+                $request,
                 __('Guardian record updated successfully.'),
-                ['url' => route('system.guardian.show', $id)]
+                route('system.guardian.show', $id)
             );
         }
 
-        return $this->fail(__('Sorry, we could not update the guardian record.'));
+        return $this->respondFail($request, __('Sorry, we could not update the guardian record.'));
     }
 
     public function destroy($id)

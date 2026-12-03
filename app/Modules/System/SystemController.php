@@ -63,6 +63,32 @@ class SystemController extends Controller{
         return $this->response(false,400,$message,(Array)$data);
     }
 
+    protected function respondSuccess(\Illuminate\Http\Request $request, string $message, ?string $redirectUrl = null, array $data = [])
+    {
+        flash_msg('success', $message);
+
+        if ($redirectUrl !== null && !isset($data['url'])) {
+            $data['url'] = $redirectUrl;
+        }
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return $this->success($message, $data);
+        }
+
+        return $redirectUrl ? redirect()->to($redirectUrl) : back();
+    }
+
+    protected function respondFail(\Illuminate\Http\Request $request, string $message)
+    {
+        if ($request->expectsJson() || $request->ajax()) {
+            return $this->fail($message);
+        }
+
+        flash_msg('danger', $message);
+
+        return back()->withInput();
+    }
+
 
     public function dashboard(\Illuminate\Http\Request $request){
 

@@ -18,9 +18,9 @@ class GuardianFormRequest extends FormRequest
 
         return [
             'first_name_ar'         => 'required|string|max:50',
-            'first_name_en'         => 'required|string|max:50',
+            'first_name_en'         => 'nullable|string|max:50',
             'last_name_ar'          => 'required|string|max:50',
-            'last_name_en'          => 'required|string|max:50',
+            'last_name_en'          => 'nullable|string|max:50',
             'phone_primary'         => 'required|string|max:30',
             'phone_secondary'       => 'nullable|string|max:30',
             'email'                 => 'nullable|email|max:100',
