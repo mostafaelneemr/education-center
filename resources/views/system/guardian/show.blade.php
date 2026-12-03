@@ -119,15 +119,15 @@
                 <div class="card-header border-0 pt-5">
                     <h3 class="card-title align-items-start flex-column">
                         <span class="card-label fw-bolder fs-3 mb-1">
-                            <i class="fa fa-child text-primary me-2"></i>{{ __('Associated Children') }}
+                            <i class="fa fa-user-graduate text-primary me-2"></i>{{ __('الطلاب المرتبطون') }}
                             <span class="badge badge-light-primary ms-2">{{ $children->count() }}</span>
                         </span>
-                        <span class="text-muted mt-1 fw-bold fs-7">{{ __('Children linked to this guardian') }}</span>
+                        <span class="text-muted mt-1 fw-bold fs-7">{{ __('الطلاب المرتبطون بولي الأمر') }}</span>
                     </h3>
                     @if(userCan('system.guardian.assign-child'))
                         <div class="card-toolbar">
                             <button type="button" class="btn btn-sm btn-light-primary" data-bs-toggle="modal" data-bs-target="#assignChildModal">
-                                <i class="fa fa-plus me-1"></i> {{ __('Assign Child') }}
+                                <i class="fa fa-plus me-1"></i> {{ __('ربط طالب') }}
                             </button>
                         </div>
                     @endif
@@ -138,8 +138,8 @@
                         <div class="alert alert-dismissible bg-light-warning border border-warning border-dashed d-flex flex-column flex-sm-row p-5 mb-0">
                             <i class="fa fa-exclamation-triangle fs-2hx text-warning me-4 mb-5 mb-sm-0"></i>
                             <div class="d-flex flex-column pe-0 pe-sm-10">
-                                <h5 class="mb-1 text-warning">{{ __('No Children Associated Yet') }}</h5>
-                                <span>{{ __('This guardian does not have any children linked. Click "Assign Child" to associate a registered child.') }}</span>
+                                <h5 class="mb-1 text-warning">{{ __('لا يوجد طلاب مرتبطون بعد') }}</h5>
+                                <span>{{ __('لم يتم ربط أي طالب بولي الأمر هذا حتى الآن. اضغط على "ربط طالب" لإضافة طالب مسجل.') }}</span>
                             </div>
                         </div>
                     @else
@@ -147,7 +147,7 @@
                             <table class="table table-row-dashed table-row-gray-300 align-middle gs-0 gy-4">
                                 <thead>
                                     <tr class="fw-bolder text-muted bg-light">
-                                        <th class="ps-4 min-w-150px rounded-start">{{ __('Child Name') }}</th>
+                                        <th class="ps-4 min-w-150px rounded-start">{{ __('اسم الطالب') }}</th>
                                         <th class="min-w-100px">{{ __('Relationship') }}</th>
                                         <th class="min-w-100px">{{ __('Age') }}</th>
                                         <th class="min-w-140px">{{ __('Permissions') }}</th>

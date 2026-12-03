@@ -26,7 +26,8 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label required">الصف</label>
-                <select name="grade_level_id" class="form-select form-select-solid" data-control="select2">
+                <select name="grade_level_id" class="form-select form-select-solid" data-control="select2" data-placeholder="اختر الصف..." required>
+                    <option value="">— اختر الصف —</option>
                     @foreach ($grades as $id => $name)<option value="{{ $id }}" {{ old('grade_level_id', $s->grade_level_id ?? null) == $id ? 'selected' : '' }}>{{ $name }}</option>@endforeach
                 </select>
             </div>

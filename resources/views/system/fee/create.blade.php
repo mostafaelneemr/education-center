@@ -33,12 +33,12 @@
         <div class="row mb-6">
             <div class="col-lg-6 mb-4">
                 <label class="col-form-label required fw-bold fs-6">{{ __('الاسم بالعربية') }}</label>
-                {!! Form::text('name_ar', null, ['class' => 'form-control form-control-solid', 'placeholder' => __('مثال: رسوم باص ونقل مدرسي'), 'required']) !!}
+                {!! Form::text('name_ar', null, ['class' => 'form-control form-control-solid', 'placeholder' => __('مثال: مذكرة أحياء / رسوم تسجيل'), 'required']) !!}
             </div>
 
             <div class="col-lg-6 mb-4">
                 <label class="col-form-label required fw-bold fs-6">{{ __('الاسم بالإنجليزية') }}</label>
-                {!! Form::text('name_en', null, ['class' => 'form-control form-control-solid', 'placeholder' => __('مثال: School Transportation Fee'), 'required']) !!}
+                {!! Form::text('name_en', null, ['class' => 'form-control form-control-solid', 'placeholder' => __('مثال: Biology Booklet / Registration Fee'), 'required']) !!}
             </div>
 
             <div class="col-lg-4 mb-4">

@@ -344,7 +344,7 @@
 <script>
 
 
-    $('select').not('.not-select').select2({
+    $('select').not('.not-select, .not-select2').select2({
         "language": {
             "inputTooShort": function(){
                 return __('Please enter 1 or more characters');
@@ -489,7 +489,7 @@
 @endif
 
 <script>
-    $('select').not('.not-select2').select2({
+    $('select').not('.not-select, .not-select2').select2({
         "language": {
             "inputTooShort": function () {
                 return __('Please enter 1 or more characters');

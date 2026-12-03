@@ -31,7 +31,7 @@
                 </div>
                 <div class="card-body pt-2 pb-5">
                     <p class="text-gray-600 fs-7">
-                        {{ __('كشوفات مفصلة ببيانات الطلاب، حالات القيد والتسجيل، التوزيع حسب الصفوف والفصول الدراسية وتواريخ القبول.') }}
+                        {{ __('كشوفات مفصلة ببيانات الطلاب، حالات القيد والتسجيل، التوزيع حسب الصفوف والمجموعات الدراسية وتواريخ القبول.') }}
                     </p>
                     <div class="d-flex gap-2 mt-4">
                         <a href="{{ route('system.reports.students') }}" class="btn btn-sm btn-primary flex-grow-1">

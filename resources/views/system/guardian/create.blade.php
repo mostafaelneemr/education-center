@@ -155,7 +155,7 @@
                     {!! Form::text('occupation_ar', isset($result) ? $result->occupation_ar : old('occupation_ar'), [
                         'class' => 'form-control form-control-solid',
                         'id' => 'occupation_ar-form-input',
-                        'placeholder' => __('e.g. مهندس, طبيب, معلم')
+                        'placeholder' => 'مثال: مهندس، طبيب، معلم'
                     ]) !!}
                     <div class="invalid-feedback" id="occupation_ar-form-error"></div>
                 </div>
@@ -165,7 +165,7 @@
                     {!! Form::text('occupation_en', isset($result) ? $result->occupation_en : old('occupation_en'), [
                         'class' => 'form-control form-control-solid',
                         'id' => 'occupation_en-form-input',
-                        'placeholder' => __('e.g. Engineer, Doctor, Teacher')
+                        'placeholder' => 'e.g. Engineer, Doctor, Teacher'
                     ]) !!}
                     <div class="invalid-feedback" id="occupation_en-form-error"></div>
                 </div>

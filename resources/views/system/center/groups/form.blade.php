@@ -15,25 +15,27 @@
             </div>
             <div class="col-md-3">
                 <label class="form-label required">الفرع</label>
-                <select name="branch_id" class="form-select form-select-solid">
+                <select name="branch_id" id="group_branch_id" class="form-select form-select-solid not-select2" required>
                     @foreach ($branches as $id => $name)<option value="{{ $id }}" {{ old('branch_id', $g->branch_id ?? null) == $id ? 'selected' : '' }}>{{ $name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-3">
                 <label class="form-label required">الحالة</label>
-                <select name="status" class="form-select form-select-solid">
+                <select name="status" class="form-select form-select-solid not-select2">
                     @foreach ($statuses as $key => $label)<option value="{{ $key }}" {{ old('status', $g->status ?? 'active') === $key ? 'selected' : '' }}>{{ $label }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-4">
                 <label class="form-label required">الصف</label>
-                <select name="grade_level_id" class="form-select form-select-solid" data-control="select2">
+                <select name="grade_level_id" class="form-select form-select-solid" data-control="select2" data-placeholder="اختر الصف..." required>
+                    <option value="">— اختر الصف —</option>
                     @foreach ($grades as $id => $name)<option value="{{ $id }}" {{ old('grade_level_id', $g->grade_level_id ?? null) == $id ? 'selected' : '' }}>{{ $name }}</option>@endforeach
                 </select>
             </div>
             <div class="col-md-4">
                 <label class="form-label required">المادة</label>
-                <select name="subject_id" class="form-select form-select-solid" data-control="select2">
+                <select name="subject_id" class="form-select form-select-solid" data-control="select2" data-placeholder="اختر المادة..." required>
+                    <option value="">— اختر المادة —</option>
                     @foreach ($subjects as $id => $name)<option value="{{ $id }}" {{ old('subject_id', $g->subject_id ?? null) == $id ? 'selected' : '' }}>{{ $name }}</option>@endforeach
                 </select>
             </div>
@@ -46,11 +48,15 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label">القاعة الأساسية</label>
-                <select name="room_id" class="form-select form-select-solid">
+                <select name="room_id" id="group_room_id" class="form-select form-select-solid not-select2">
                     <option value="">— لم تحدد —</option>
-                    @foreach ($rooms as $id => $name)<option value="{{ $id }}" {{ old('room_id', $g->room_id ?? null) == $id ? 'selected' : '' }}>{{ $name }}</option>@endforeach
+                    @foreach ($roomsList ?? [] as $r)
+                        <option value="{{ $r->id }}" data-branch-id="{{ $r->branch_id }}" {{ old('room_id', $g->room_id ?? null) == $r->id ? 'selected' : '' }}>
+                            {{ $r->name }} - {{ $r->branch->name ?? '' }} ({{ $r->capacity }})
+                        </option>
+                    @endforeach
                 </select>
-                <div class="form-text">القاعة يمكن تغييرها لكل حصة لاحقاً من الجدول.</div>
+                <div class="form-text">تُعرض قاعات الفرع المختار فقط.</div>
             </div>
             <div class="col-md-4">
                 <label class="form-label required">السعة (عدد الطلاب)</label>
@@ -95,4 +101,49 @@
         <button class="btn btn-primary"><i class="fa fa-save"></i> حفظ</button>
     </div>
 </form>
+@endsection
+
+@section('footer')
+<script>
+    (function () {
+        var branchSelect = document.getElementById('group_branch_id');
+        var roomSelect = document.getElementById('group_room_id');
+        if (!branchSelect || !roomSelect) return;
+
+        var allRoomOptions = Array.from(roomSelect.options).map(function (opt) {
+            return { value: opt.value, text: opt.text, branchId: opt.getAttribute('data-branch-id') || '' };
+        });
+
+        function filterRoomsByBranch() {
+            var branchId = String(branchSelect.value || '');
+            var currentVal = String(roomSelect.value || '');
+            roomSelect.innerHTML = '';
+
+            var keptCurrent = false;
+            allRoomOptions.forEach(function (item) {
+                if (item.value === '' || item.branchId === branchId) {
+                    var opt = document.createElement('option');
+                    opt.value = item.value;
+                    opt.text = item.text;
+                    if (item.branchId) opt.setAttribute('data-branch-id', item.branchId);
+                    if (item.value === currentVal) {
+                        opt.selected = true;
+                        keptCurrent = true;
+                    }
+                    roomSelect.appendChild(opt);
+                }
+            });
+
+            if (!keptCurrent) {
+                roomSelect.value = '';
+            }
+        }
+
+        branchSelect.addEventListener('change', filterRoomsByBranch);
+        if (window.jQuery) {
+            window.jQuery(branchSelect).on('change', filterRoomsByBranch);
+        }
+        filterRoomsByBranch();
+    })();
+</script>
 @endsection

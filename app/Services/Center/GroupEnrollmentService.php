@@ -85,6 +85,9 @@ class GroupEnrollmentService
             History::log($student, sprintf('انتقل من مجموعة %s إلى %s', $from->name_ar, $target->name_ar), [
                 'from_enrollment_id' => $enrollment->id, 'to_enrollment_id' => $new->id,
             ]);
+            History::log($from, sprintf('انتقل الطالب %s إلى مجموعة %s', $student->full_name, $target->name_ar), [
+                'from_enrollment_id' => $enrollment->id, 'to_group_id' => $target->id, 'child_id' => $student->id,
+            ]);
 
             return $new;
         });

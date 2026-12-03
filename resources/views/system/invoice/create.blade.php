@@ -23,7 +23,7 @@
         
         <div class="row mb-6">
             <div class="col-lg-6 mb-4">
-                <label class="col-form-label required fw-bold fs-6">{{ __('الطالب / الطفل') }}</label>
+                <label class="col-form-label required fw-bold fs-6">{{ __('الطالب') }}</label>
                 <select name="child_id" id="child_id" class="form-select form-select-solid" required>
                     <option value="">{{ __('اختر الطالب...') }}</option>
                     @foreach($children as $child)

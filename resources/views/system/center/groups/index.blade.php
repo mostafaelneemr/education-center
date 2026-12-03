@@ -2,16 +2,18 @@
 
 @section('content')
 <div class="card">
-    <div class="card-header border-0 pt-5">
-        <form method="GET" class="d-flex gap-2 flex-wrap">
+    <div class="card-header border-0 pt-5 gap-3">
+        <form method="GET" class="d-flex align-items-center gap-2 flex-wrap flex-grow-1">
+            <input name="q" value="{{ request('q') }}" class="form-control form-control-solid w-200px" placeholder="بحث باسم المجموعة أو الكود">
             @foreach (['branch_id' => [$branches, 'كل الفروع'], 'grade_level_id' => [$grades, 'كل الصفوف'], 'subject_id' => [$subjects, 'كل المواد'], 'teacher_id' => [$teachers, 'كل المدرسين'], 'status' => [$statuses, 'النشطة']] as $field => [$options, $placeholder])
-                <select name="{{ $field }}" class="form-select form-select-solid w-175px" onchange="this.form.submit()">
+                <select name="{{ $field }}" class="form-select form-select-solid not-select2 w-150px" onchange="this.form.submit()">
                     <option value="">{{ $placeholder }}</option>
                     @foreach ($options as $id => $name)
                         <option value="{{ $id }}" {{ (string) request($field) === (string) $id ? 'selected' : '' }}>{{ $name }}</option>
                     @endforeach
                 </select>
             @endforeach
+            <button class="btn btn-light" title="بحث"><i class="fa fa-search"></i></button>
         </form>
         <div class="card-toolbar">
             <a href="{{ route('system.center.groups.create') }}" class="btn btn-primary"><i class="fa fa-plus"></i> إضافة مجموعة</a>

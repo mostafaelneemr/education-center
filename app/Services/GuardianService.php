@@ -35,7 +35,7 @@ class GuardianService extends BaseService
             __('Primary Phone'),
             __('Email'),
             __('National ID / Iqama'),
-            __('Children'),
+            __('الطلاب'),
             __('Status'),
             __('Action')
         ]);
@@ -123,7 +123,7 @@ class GuardianService extends BaseService
             })
             ->addColumn('children_count', function ($data) {
                 $count = $data->children_count ?? $data->children()->count();
-                return '<span class="badge badge-light-primary fw-bolder">' . $count . ' ' . __('Children') . '</span>';
+                return '<span class="badge badge-light-primary fw-bolder">' . $count . ' ' . __('الطلاب') . '</span>';
             })
             ->editColumn('status', function ($data) {
                 if ($data->status === 'active') {

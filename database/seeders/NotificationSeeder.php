@@ -101,7 +101,7 @@ class NotificationSeeder extends Seeder
                 'channel'     => 'in_app',
                 'language'    => 'ar',
                 'subject'     => 'تنبيه انخفاض رصيد الباقة للطالب {student_name}',
-                'body'        => 'عزيزي {guardian_name}، لقد شارف رصيد باقة ({plan_name}) للطالب {student_name} على الانتهاء. الرصيد المتبقي حالياً: {remaining_balance}. نوصي بشحن أو تجديد الباقة في أقرب وقت.',
+                'body'        => 'عزيزي {guardian_name}، لقد شارف رصيد باقة ({plan_name}) للطالب {student_name} على الانتهاء. الرصيد المتبقي حالياً: {remaining_units}. نوصي بشحن أو تجديد الباقة في أقرب وقت.',
                 'is_active'   => 1,
             ],
             [

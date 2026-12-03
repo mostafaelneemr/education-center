@@ -27,6 +27,12 @@ class GroupController extends SystemController
         $this->lookups();
         $this->viewData['groups'] = StudyGroup::with(['gradeLevel', 'subject', 'teacher', 'branch', 'room'])
             ->withCount('activeEnrollments')
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $term = '%' . trim($request->q) . '%';
+                $q->where(fn ($w) => $w->where('name_ar', 'like', $term)
+                    ->orWhere('name_en', 'like', $term)
+                    ->orWhere('code', 'like', $term));
+            })
             ->when($request->filled('branch_id'), fn ($q) => $q->where('branch_id', $request->branch_id))
             ->when($request->filled('grade_level_id'), fn ($q) => $q->where('grade_level_id', $request->grade_level_id))
             ->when($request->filled('subject_id'), fn ($q) => $q->where('subject_id', $request->subject_id))
@@ -162,10 +168,12 @@ class GroupController extends SystemController
     private function lookups(bool $activeOnly = false): void
     {
         $this->viewData['branches'] = Branch::when($activeOnly, fn ($q) => $q->active())->orderBy('id')->pluck('name', 'id');
-        $this->viewData['grades'] = GradeLevel::orderBy('id')->pluck('name_ar', 'id');
+        $this->viewData['grades'] = GradeLevel::forCenter()->orderBy('id')->pluck('name_ar', 'id');
         $this->viewData['subjects'] = Subject::orderBy('id')->pluck('name_ar', 'id');
         $this->viewData['teachers'] = Teacher::when($activeOnly, fn ($q) => $q->active())->orderBy('name')->pluck('name', 'id');
-        $this->viewData['rooms'] = Room::with('branch')->when($activeOnly, fn ($q) => $q->active())->orderBy('branch_id')->orderBy('name')->get()
+        $roomsCollection = Room::with('branch')->when($activeOnly, fn ($q) => $q->active())->orderBy('branch_id')->orderBy('name')->get();
+        $this->viewData['roomsList'] = $roomsCollection;
+        $this->viewData['rooms'] = $roomsCollection
             ->mapWithKeys(fn ($r) => [$r->id => $r->name . ' - ' . $r->branch->name . ' (' . $r->capacity . ')']);
         $this->viewData['statuses'] = StudyGroup::STATUSES;
     }

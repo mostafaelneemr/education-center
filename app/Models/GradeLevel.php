@@ -48,4 +48,14 @@ class GradeLevel extends GlobalModel
     {
         return $this->hasMany(Enrollment::class, 'grade_level_id');
     }
+
+    /**
+     * صفوف السنتر التعليمي (استبعاد صفوف الحضانة ورياض الأطفال stage_nursery)
+     */
+    public function scopeForCenter($query)
+    {
+        return $query->whereDoesntHave('educationalStage', function ($q) {
+            $q->where('code', 'stage_nursery');
+        })->whereNotIn('code', ['gr_nursery_baby', 'gr_kg1', 'gr_kg2']);
+    }
 }

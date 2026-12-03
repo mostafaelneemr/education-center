@@ -21,7 +21,7 @@ class StudentController extends SystemController
     public function index(Request $request)
     {
         $this->viewData['pageTitle'] = 'الطلاب';
-        $this->viewData['grades'] = GradeLevel::orderBy('id')->pluck('name_ar', 'id');
+        $this->viewData['grades'] = GradeLevel::forCenter()->orderBy('id')->pluck('name_ar', 'id');
         $this->viewData['branches'] = Branch::orderBy('id')->pluck('name', 'id');
         $this->viewData['students'] = Child::with(['gradeLevel', 'branch'])
             ->withCount(['groupEnrollments as active_groups_count' => fn ($q) => $q->where('status', 'active')])
@@ -64,9 +64,22 @@ class StudentController extends SystemController
             ]);
 
             if (!empty($guardianData['guardian_phone'])) {
+                $rawName = trim((string) ($guardianData['guardian_name'] ?? ''));
+                if ($rawName === '') {
+                    $gFirst = 'ولي أمر';
+                    $gLast = $data['last_name_ar'];
+                } elseif (preg_match('/\s+/u', $rawName)) {
+                    $parts = preg_split('/\s+/u', $rawName, 2);
+                    $gFirst = $parts[0];
+                    $gLast = $parts[1];
+                } else {
+                    $gFirst = $rawName;
+                    $gLast = $data['last_name_ar'];
+                }
+
                 $guardian = Guardian::firstOrCreate(
                     ['phone_primary' => $guardianData['guardian_phone']],
-                    ['first_name_ar' => $guardianData['guardian_name'] ?: 'ولي أمر', 'last_name_ar' => $data['last_name_ar'], 'status' => 'active']
+                    ['first_name_ar' => $gFirst, 'last_name_ar' => $gLast, 'status' => 'active']
                 );
                 $student->guardians()->syncWithoutDetaching([$guardian->id => [
                     'relationship' => $guardianData['guardian_relationship'] ?? 'father',
@@ -122,7 +135,7 @@ class StudentController extends SystemController
 
     private function formLookups(): void
     {
-        $this->viewData['grades'] = GradeLevel::orderBy('id')->pluck('name_ar', 'id');
+        $this->viewData['grades'] = GradeLevel::forCenter()->orderBy('id')->pluck('name_ar', 'id');
         $this->viewData['branches'] = Branch::active()->orderBy('id')->pluck('name', 'id');
     }
 

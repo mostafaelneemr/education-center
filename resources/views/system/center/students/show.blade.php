@@ -40,10 +40,13 @@
                             <td>{{ $billingTypes[$e->billing_type] ?? $e->billing_type }}</td>
                             <td>{{ $e->start_date->format('Y-m-d') }}</td>
                             <td class="text-end">
-                                <form method="POST" action="{{ route('system.center.enrollments.withdraw', $e->id) }}" onsubmit="return confirm('تسجيل انسحاب الطالب من المجموعة؟')">
-                                    @csrf
-                                    <button class="btn btn-sm btn-light-danger" title="انسحاب"><i class="fa fa-user-minus"></i></button>
-                                </form>
+                                <button type="button" class="btn btn-sm btn-light-danger js-open-student-withdraw"
+                                        title="انسحاب"
+                                        data-action="{{ route('system.center.enrollments.withdraw', $e->id) }}"
+                                        data-group="{{ $e->group->name_ar }}"
+                                        data-bs-toggle="modal" data-bs-target="#studentWithdrawModal">
+                                    <i class="fa fa-user-minus"></i>
+                                </button>
                             </td>
                         </tr>
                     @empty
@@ -95,10 +98,37 @@
         @include('system.center.partials.history', ['history' => $history])
     </div>
 </div>
+
+<div class="modal fade" id="studentWithdrawModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" id="student-withdraw-form" class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title">تسجيل انسحاب من المجموعة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-4">سيتم تسجيل انسحاب الطالب من مجموعة <strong id="student-withdraw-group"></strong>.</p>
+                <label class="form-label">سبب الانسحاب (اختياري)</label>
+                <input type="text" name="reason" id="student-withdraw-reason" class="form-control form-control-solid" maxlength="255" placeholder="مثال: تعارض مواعيد / سفر / ظروف خاصة...">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+                <button type="submit" class="btn btn-danger"><i class="fa fa-user-minus me-1"></i> تأكيد الانسحاب</button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
 
 @section('footer')
 <script>
+    $(document).on('click', '.js-open-student-withdraw', function () {
+        $('#student-withdraw-form').attr('action', $(this).data('action'));
+        $('#student-withdraw-group').text($(this).data('group'));
+        $('#student-withdraw-reason').val('');
+    });
+
     // المسار يتغير حسب المجموعة المختارة
     (function () {
         var form = document.getElementById('student-enroll-form');

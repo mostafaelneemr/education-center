@@ -176,6 +176,7 @@
                 $.each(invoices, function(idx, inv) {
                     totalBalance += parseFloat(inv.balance_due);
                     var childName = inv.child ? (inv.child.first_name_ar + ' ' + (inv.child.last_name_ar || '')) : '-';
+                    var dueDateFormatted = inv.due_date ? String(inv.due_date).slice(0, 10) : '-';
                     html += `
                     <tr>
                         <td>${idx + 1}</td>
@@ -184,7 +185,7 @@
                             <input type="hidden" name="allocations[${idx}][invoice_id]" value="${inv.id}">
                         </td>
                         <td>${childName}</td>
-                        <td>${inv.due_date || '-'}</td>
+                        <td>${dueDateFormatted}</td>
                         <td>${parseFloat(inv.total_amount).toFixed(2)}</td>
                         <td class="text-danger fw-bold">${parseFloat(inv.balance_due).toFixed(2)}</td>
                         <td>

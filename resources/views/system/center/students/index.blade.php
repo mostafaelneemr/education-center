@@ -2,15 +2,15 @@
 
 @section('content')
 <div class="card">
-    <div class="card-header border-0 pt-5">
-        <form method="GET" class="d-flex gap-2 flex-wrap">
+    <div class="card-header border-0 pt-5 gap-3">
+        <form method="GET" class="d-flex align-items-center gap-2 flex-wrap flex-grow-1">
             <input name="q" value="{{ request('q') }}" class="form-control form-control-solid w-250px" placeholder="الاسم أو الكود أو هاتف الطالب / ولي الأمر">
-            <select name="grade_level_id" class="form-select form-select-solid w-200px" onchange="this.form.submit()">
+            <select name="grade_level_id" class="form-select form-select-solid not-select2 w-200px" onchange="this.form.submit()">
                 <option value="">كل الصفوف</option>
                 @foreach ($grades as $id => $name)<option value="{{ $id }}" {{ request('grade_level_id') == $id ? 'selected' : '' }}>{{ $name }}</option>@endforeach
             </select>
             @if ($branches->count() > 1)
-                <select name="branch_id" class="form-select form-select-solid w-175px" onchange="this.form.submit()">
+                <select name="branch_id" class="form-select form-select-solid not-select2 w-175px" onchange="this.form.submit()">
                     <option value="">كل الفروع</option>
                     @foreach ($branches as $id => $name)<option value="{{ $id }}" {{ request('branch_id') == $id ? 'selected' : '' }}>{{ $name }}</option>@endforeach
                 </select>

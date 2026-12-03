@@ -48,8 +48,9 @@
                             <select name="guardian_id" id="guardian_select" class="form-select form-select-solid" required data-control="select2" data-placeholder="{{ __('اختر ولي الأمر...') }}">
                                 <option value="">{{ __('اختر ولي الأمر...') }}</option>
                                 @foreach($guardians as $g)
-                                    <option value="{{ $g->id }}" data-email="{{ $g->email }}" data-phone="{{ $g->mobile_number }}">
-                                        {{ $g->full_name }} ({{ $g->mobile_number }})
+                                    @php $gPhone = $g->phone_primary ?: $g->mobile_number; @endphp
+                                    <option value="{{ $g->id }}" data-email="{{ $g->email }}" data-phone="{{ $gPhone }}">
+                                        {{ $g->full_name }}{{ $gPhone ? ' (' . $gPhone . ')' : '' }}
                                     </option>
                                 @endforeach
                             </select>
@@ -60,7 +61,8 @@
                             <select name="child_id" id="child_select" class="form-select form-select-solid" data-control="select2" data-placeholder="{{ __('اختر الطالب...') }}">
                                 <option value="">{{ __('بدون تحديد طالب محدد') }}</option>
                                 @foreach($children as $c)
-                                    <option value="{{ $c->id }}">{{ $c->full_name }} ({{ $c->admission_number }})</option>
+                                    @php $cCode = $c->student_code ?: $c->admission_number; @endphp
+                                    <option value="{{ $c->id }}">{{ $c->full_name }}{{ $cCode ? ' (' . $cCode . ')' : '' }}</option>
                                 @endforeach
                             </select>
                             <span class="text-muted fs-8">{{ __('في حال اختيار طالب، سيتم التحقق من ربط ولي الأمر به أمنياً.') }}</span>
@@ -158,7 +160,8 @@
                             <label class="required fw-bold fs-6 mb-2">{{ __('أولياء الأمور المستهدفون') }}</label>
                             <select name="guardian_ids[]" id="bulk_guardians_select" class="form-select form-select-solid" multiple required data-control="select2" data-placeholder="{{ __('اختر أولياء الأمور المستهدفين...') }}">
                                 @foreach($guardians as $g)
-                                    <option value="{{ $g->id }}">{{ $g->full_name }} ({{ $g->mobile_number }})</option>
+                                    @php $gPhone = $g->phone_primary ?: $g->mobile_number; @endphp
+                                    <option value="{{ $g->id }}">{{ $g->full_name }}{{ $gPhone ? ' (' . $gPhone . ')' : '' }}</option>
                                 @endforeach
                             </select>
                         </div>

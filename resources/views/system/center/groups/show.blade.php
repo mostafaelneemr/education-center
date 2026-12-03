@@ -75,18 +75,20 @@
                                     @if ($otherGroups->isNotEmpty())
                                     <form method="POST" action="{{ route('system.center.enrollments.transfer', $e->id) }}" class="d-flex gap-1">
                                         @csrf
-                                        <select name="target_group_id" class="form-select form-select-sm form-select-solid w-150px" required>
+                                        <select name="target_group_id" class="form-select form-select-sm form-select-solid not-select2 w-150px" required>
                                             <option value="">نقل إلى…</option>
                                             @foreach ($otherGroups as $gid => $gname)<option value="{{ $gid }}">{{ $gname }}</option>@endforeach
                                         </select>
                                         <button class="btn btn-sm btn-light-primary" title="نقل"><i class="fa fa-exchange-alt"></i></button>
                                     </form>
                                     @endif
-                                    <form method="POST" action="{{ route('system.center.enrollments.withdraw', $e->id) }}" onsubmit="return confirm('تسجيل انسحاب الطالب من المجموعة؟')">
-                                        @csrf
-                                        <input type="hidden" name="reason" value="">
-                                        <button class="btn btn-sm btn-light-danger" title="انسحاب"><i class="fa fa-user-minus"></i></button>
-                                    </form>
+                                    <button type="button" class="btn btn-sm btn-light-danger js-open-withdraw"
+                                            title="انسحاب"
+                                            data-action="{{ route('system.center.enrollments.withdraw', $e->id) }}"
+                                            data-student="{{ $e->student->full_name ?? 'الطالب' }}"
+                                            data-bs-toggle="modal" data-bs-target="#withdrawModal">
+                                        <i class="fa fa-user-minus"></i>
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -114,4 +116,35 @@
         @include('system.center.partials.history', ['history' => $history])
     </div>
 </div>
+
+<div class="modal fade" id="withdrawModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" id="withdraw-modal-form" class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title">تسجيل انسحاب طالب</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-4">سيتم تسجيل انسحاب <strong id="withdraw-student-name"></strong> من المجموعة.</p>
+                <label class="form-label">سبب الانسحاب (اختياري)</label>
+                <input type="text" name="reason" id="withdraw-reason-input" class="form-control form-control-solid" maxlength="255" placeholder="مثال: تعارض مواعيد / سفر / ظروف خاصة...">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">إلغاء</button>
+                <button type="submit" class="btn btn-danger"><i class="fa fa-user-minus me-1"></i> تأكيد الانسحاب</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
+
+@section('footer')
+<script>
+    $(document).on('click', '.js-open-withdraw', function () {
+        $('#withdraw-modal-form').attr('action', $(this).data('action'));
+        $('#withdraw-student-name').text($(this).data('student'));
+        $('#withdraw-reason-input').val('');
+    });
+</script>
 @endsection
