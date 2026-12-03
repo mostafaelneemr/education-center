@@ -187,7 +187,7 @@
     <script type="text/javascript">
         function check_telephone() {
             var phone = $("#telephone").val();
-            var country_codes = ['973', '965', '968', '966', '971'];
+            var country_codes = ['20', '973', '965', '968', '966', '971', '974'];
             console.log(country_codes)
             console.log(phone.substring(0, 3))
 
@@ -210,7 +210,7 @@
         }
 
         $("#telephone").intlTelInput({
-            onlyCountries: ['sa', 'kw', 'ae', 'bh', 'om'],
+            onlyCountries: ['eg', 'sa', 'kw', 'ae', 'bh', 'om', 'qa'],
             initialCountry: '{{$code}}',
             separateDialCode: true,
             formatOnDisplay: false,

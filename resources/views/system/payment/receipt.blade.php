@@ -110,8 +110,14 @@
         <table class="header-table">
             <tr>
                 <td>
-                    <div class="title">{{ __('المركز التعليمي / الحضانة') }}</div>
+                    <div class="title">{{ \App\Support\CenterProfile::centerName() ?: brand_name() }}</div>
                     <div>{{ __('سند قبض مالي رسمي') }}</div>
+                    @if(\App\Support\CenterProfile::setting(\App\Support\CenterProfile::KEY_ADDRESS))
+                        <div style="font-size: 12px; color: #666;">{{ \App\Support\CenterProfile::setting(\App\Support\CenterProfile::KEY_ADDRESS) }}</div>
+                    @endif
+                    @if(\App\Support\CenterProfile::setting(\App\Support\CenterProfile::KEY_PHONE))
+                        <div style="font-size: 12px; color: #666;" dir="ltr">{{ \App\Support\CenterProfile::setting(\App\Support\CenterProfile::KEY_PHONE) }}</div>
+                    @endif
                 </td>
                 <td style="text-align: left;">
                     <div style="font-size: 18px; font-weight: bold; color: #28a745;">{{ $payment->payment_number }}</div>
@@ -121,7 +127,7 @@
         </table>
 
         <div class="amount-highlight">
-            {{ __('المبلغ المقبوض:') }} {{ number_format($payment->amount, 2) }} {{ __('جنيه مصري / عملة الحساب') }}
+            {{ __('المبلغ المقبوض:') }} {{ number_format($payment->amount, 2) }} {{ __(center_currency()) }}
         </div>
 
         <table class="details-table">

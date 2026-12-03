@@ -1,173 +1,139 @@
-    <?php
+<?php
 
 return [
 
-
+    // ===================== السنتر التعليمي =====================
     [
-        'group_title' => __('Users'),
-        'name' => __('User'),
+        'group_title' => __('السنتر التعليمي - الطلاب وأولياء الأمور'),
+        'name' => __('طلاب السنتر'),
         'permissions' => [
-            'view-all-user' => ['system.user.index','system.user.show', 'system.get-user-activity-log'],
-            'create-user' => ['system.user.create', 'system.user.store'],
-            'update-user' => ['system.user.edit', 'system.user.update']
-        ]
-    ],
-
-
-    [
-        'group_title' => __('Children & Guardians'),
-        'name' => __('Children'),
-        'permissions' => [
-            'view-all-children' => ['system.child.index', 'system.child.show', 'system.child.search-guardians'],
-            'create-child' => ['system.child.create', 'system.child.store'],
-            'update-child' => ['system.child.edit', 'system.child.update', 'system.child.assign-guardian', 'system.child.remove-guardian'],
-            'delete-child' => ['system.child.destroy'],
-            'view-child-medical' => ['system.child.medical'],
-        ]
+            'عرض طلاب السنتر'   => ['system.center.students.index', 'system.center.students.show'],
+            'إضافة طالب سنتر'   => ['system.center.students.create', 'system.center.students.store'],
+            'تعديل بيانات طالب' => ['system.center.students.edit', 'system.center.students.update'],
+        ],
     ],
 
     [
-        'name' => __('Guardians'),
+        'name' => __('أولياء الأمور'),
         'permissions' => [
-            'view-all-guardians' => ['system.guardian.index', 'system.guardian.show', 'system.guardian.search-children'],
-            'create-guardian' => ['system.guardian.create', 'system.guardian.store'],
-            'update-guardian' => ['system.guardian.edit', 'system.guardian.update', 'system.guardian.assign-child', 'system.guardian.remove-child'],
-            'delete-guardian' => ['system.guardian.destroy'],
-        ]
+            'عرض أولياء الأمور'  => ['system.guardian.index', 'system.guardian.show', 'system.guardian.search-children'],
+            'إضافة ولي أمر'      => ['system.guardian.create', 'system.guardian.store'],
+            'تعديل ولي أمر'      => ['system.guardian.edit', 'system.guardian.update', 'system.guardian.assign-child', 'system.guardian.remove-child'],
+            'حذف ولي أمر'        => ['system.guardian.destroy'],
+        ],
     ],
 
     [
-        'group_title' => __('Classrooms & Enrollments'),
-        'name' => __('Classrooms'),
+        'group_title' => __('السنتر التعليمي - المجموعات والمدرسون'),
+        'name' => __('المجموعات الدراسية'),
         'permissions' => [
-            'view-all-classrooms' => ['system.classroom.index', 'system.classroom.show'],
-            'create-classroom' => ['system.classroom.create', 'system.classroom.store'],
-            'update-classroom' => ['system.classroom.edit', 'system.classroom.update'],
-            'delete-classroom' => ['system.classroom.destroy'],
-        ]
+            'عرض المجموعات'              => ['system.center.groups.index', 'system.center.groups.show'],
+            'إنشاء مجموعة'               => ['system.center.groups.create', 'system.center.groups.store'],
+            'تعديل مجموعة'               => ['system.center.groups.edit', 'system.center.groups.update'],
+            'تسجيل ونقل وانسحاب الطلاب' => ['system.center.groups.enroll', 'system.center.enrollments.withdraw', 'system.center.enrollments.transfer'],
+        ],
     ],
 
     [
-        'name' => __('Enrollments'),
+        'name' => __('المدرسون واتفاقات المحاسبة'),
         'permissions' => [
-            'view-all-enrollments' => ['system.enrollment.index', 'system.enrollment.show'],
-            'create-enrollment' => ['system.enrollment.create', 'system.enrollment.store'],
-            'update-enrollment' => ['system.enrollment.edit', 'system.enrollment.update'],
-            'transfer-enrollment' => ['system.enrollment.transfer'],
-            'cancel-enrollment' => ['system.enrollment.cancel'],
-            'delete-enrollment' => ['system.enrollment.destroy'],
-        ]
+            'عرض المدرسين'             => ['system.center.teachers.index', 'system.center.teachers.show'],
+            'إضافة مدرس'               => ['system.center.teachers.create', 'system.center.teachers.store'],
+            'تعديل بيانات مدرس'        => ['system.center.teachers.edit', 'system.center.teachers.update'],
+            'إدارة اتفاقات المدرسين'   => ['system.center.teachers.agreements.store'],
+        ],
     ],
 
     [
-        'group_title' => __('Attendance Management'),
-        'name' => __('Attendance'),
+        'group_title' => __('السنتر التعليمي - الفروع والقاعات'),
+        'name' => __('الفروع'),
         'permissions' => [
-            'view-daily-attendance' => ['system.attendance.daily', 'system.attendance.index'],
-            'record-attendance' => ['system.attendance.check-in', 'system.attendance.store', 'system.attendance.mark-absent', 'system.attendance.bulk-store'],
-            'record-check-out' => ['system.attendance.check-out'],
-            'record-handover' => ['system.attendance.handover', 'system.child.pickup-contacts'],
-            'edit-attendance' => ['system.attendance.update'],
-            'delete-attendance' => ['system.attendance.destroy'],
-            'view-attendance-history' => ['system.attendance.history', 'system.attendance.pickup-history', 'system.attendance.reports'],
-        ]
+            'عرض الفروع'   => ['system.center.branches.index'],
+            'إضافة فرع'    => ['system.center.branches.create', 'system.center.branches.store'],
+            'تعديل فرع'    => ['system.center.branches.edit', 'system.center.branches.update'],
+        ],
     ],
 
     [
-        'group_title' => __('Subscriptions & Packages'),
-        'name' => __('Subscription Plans'),
+        'name' => __('القاعات'),
         'permissions' => [
-            'view-all-plans' => ['system.subscription-plan.index', 'system.subscription-plan.show'],
-            'create-plan' => ['system.subscription-plan.create', 'system.subscription-plan.store'],
-            'update-plan' => ['system.subscription-plan.edit', 'system.subscription-plan.update'],
-            'delete-plan' => ['system.subscription-plan.destroy'],
-        ]
+            'عرض القاعات'  => ['system.center.rooms.index'],
+            'إضافة قاعة'   => ['system.center.rooms.create', 'system.center.rooms.store'],
+            'تعديل قاعة'   => ['system.center.rooms.edit', 'system.center.rooms.update'],
+        ],
+    ],
+
+    // ===================== المالية والفواتير =====================
+    [
+        'group_title' => __('المالية والفواتير'),
+        'name' => __('الفواتير'),
+        'permissions' => [
+            'عرض وطباعة الفواتير' => ['system.invoice.index', 'system.invoice.show', 'system.invoice.print'],
+            'إصدار فاتورة'        => ['system.invoice.create', 'system.invoice.store', 'system.invoice.create-from-subscription'],
+            'إلغاء فاتورة'        => ['system.invoice.cancel'],
+        ],
     ],
 
     [
-        'name' => __('Child Subscriptions'),
+        'name' => __('سندات القبض والمدفوعات'),
         'permissions' => [
-            'view-all-child-subscriptions' => ['system.child-subscription.index', 'system.child-subscription.show', 'system.child-subscription.reports'],
-            'assign-subscription' => ['system.child-subscription.create', 'system.child-subscription.store'],
-            'update-subscription' => ['system.child-subscription.edit', 'system.child-subscription.update'],
-            'suspend-subscription' => ['system.child-subscription.suspend', 'system.child-subscription.resume'],
-            'renew-subscription' => ['system.child-subscription.renew'],
-            'cancel-subscription' => ['system.child-subscription.cancel'],
-            'deduct-usage' => ['system.child-subscription.deduct-usage', 'system.child-subscription.reconcile'],
-            'reverse-usage' => ['system.child-subscription.reverse-usage'],
-            'delete-subscription' => ['system.child-subscription.destroy'],
-        ]
+            'عرض وطباعة السندات' => ['system.payment.index', 'system.payment.show', 'system.payment.receipt', 'system.payment.pending-invoices'],
+            'تسجيل سند قبض'      => ['system.payment.create', 'system.payment.store'],
+            'استرداد / عكس سند'  => ['system.payment.reverse'],
+        ],
     ],
 
     [
-        'group_title' => __('Financial Management'),
-        'name' => __('Invoices'),
+        'name' => __('دليل الرسوم والخدمات'),
         'permissions' => [
-            'view-all-invoices' => ['system.invoice.index', 'system.invoice.show', 'system.invoice.print'],
-            'create-invoice' => ['system.invoice.create', 'system.invoice.store', 'system.invoice.create-from-subscription'],
-            'cancel-invoice' => ['system.invoice.cancel'],
-        ]
+            'عرض الرسوم'   => ['system.fee.index'],
+            'إضافة رسم'    => ['system.fee.create', 'system.fee.store'],
+            'تعديل رسم'    => ['system.fee.edit', 'system.fee.update'],
+            'حذف رسم'      => ['system.fee.destroy'],
+        ],
     ],
 
     [
-        'name' => __('Payments'),
+        'name' => __('التقارير المالية'),
         'permissions' => [
-            'view-all-payments' => ['system.payment.index', 'system.payment.show', 'system.payment.receipt', 'system.payment.pending-invoices'],
-            'record-payment' => ['system.payment.create', 'system.payment.store'],
-            'reverse-payment' => ['system.payment.reverse'],
-        ]
+            'عرض التقارير المالية' => ['system.finance.reports'],
+        ],
     ],
 
+    // ===================== التواصل والتنبيهات =====================
     [
-        'name' => __('Fee Definitions'),
+        'group_title' => __('التواصل والتنبيهات'),
+        'name' => __('مركز الإشعارات'),
         'permissions' => [
-            'view-all-fees' => ['system.fee.index'],
-            'create-fee' => ['system.fee.create', 'system.fee.store'],
-            'update-fee' => ['system.fee.edit', 'system.fee.update'],
-            'delete-fee' => ['system.fee.destroy'],
-        ]
-    ],
-
-    [
-        'name' => __('Financial Reports'),
-        'permissions' => [
-            'view-financial-reports' => ['system.finance.reports'],
-        ]
-    ],
-
-    [
-        'group_title' => __('Notifications & Communication'),
-        'name' => __('In-App Notifications'),
-        'permissions' => [
-            'view-notifications' => [
+            'عرض الإشعارات الداخلية' => [
                 'system.notifications.index',
                 'system.notifications.mark-read',
                 'system.notifications.mark-all-read',
                 'system.notifications.unread-count',
             ],
-        ]
+        ],
     ],
 
     [
-        'name' => __('Parent Communication'),
+        'name' => __('مراسلات أولياء الأمور'),
         'permissions' => [
-            'view-communications' => [
+            'عرض سجل المراسلات' => [
                 'system.communication.index',
                 'system.communication.show',
             ],
-            'send-communication' => [
+            'إرسال رسائل لأولياء الأمور' => [
                 'system.communication.create',
                 'system.communication.store',
                 'system.communication.bulk',
                 'system.communication.preview-template',
             ],
-        ]
+        ],
     ],
 
     [
-        'name' => __('Communication Templates'),
+        'name' => __('قوالب الرسائل'),
         'permissions' => [
-            'manage-communication-templates' => [
+            'إدارة قوالب الرسائل' => [
                 'system.communication-template.index',
                 'system.communication-template.create',
                 'system.communication-template.store',
@@ -176,75 +142,76 @@ return [
                 'system.communication-template.update',
                 'system.communication-template.destroy',
             ],
-        ]
+        ],
     ],
 
     [
-        'name' => __('Notification Settings'),
+        'name' => __('إعدادات الإشعارات'),
         'permissions' => [
-            'manage-notification-settings' => [
+            'إدارة إعدادات الإشعارات' => [
                 'system.notification-settings.index',
                 'system.notification-settings.update',
             ],
-        ]
+        ],
+    ],
+
+    // ===================== التقارير والتحليلات =====================
+    [
+        'group_title' => __('التقارير والتحليلات'),
+        'name' => __('تقارير النظام'),
+        'permissions' => [
+            'مركز التقارير والتصدير' => ['system.reports.index', 'system.reports.export'],
+            'تقرير الطلاب والتسجيل'  => ['system.reports.students'],
+            'تقرير الحضور'           => ['system.reports.attendance'],
+            'تقرير الاشتراكات'       => ['system.reports.subscriptions'],
+            'تقرير الفواتير'         => ['system.reports.invoices'],
+            'تقرير المدفوعات'        => ['system.reports.payments'],
+            'تقرير الملخص التنفيذي'  => ['system.reports.summary'],
+        ],
+    ],
+
+    // ===================== المستخدمون والصلاحيات =====================
+    [
+        'group_title' => __('المستخدمون والصلاحيات'),
+        'name' => __('المستخدمون'),
+        'permissions' => [
+            'عرض المستخدمين'  => ['system.user.index', 'system.user.show', 'system.get-user-activity-log'],
+            'إضافة مستخدم'    => ['system.user.create', 'system.user.store'],
+            'تعديل مستخدم'    => ['system.user.edit', 'system.user.update'],
+        ],
     ],
 
     [
-        'name' => __('Permission Group'),
+        'name' => __('مجموعات الصلاحيات'),
         'permissions' => [
-            'view-all-permission-groups' => ['system.permission-group.index'],
-            'create-permission-group' => ['system.permission-group.create', 'system.permission-group.store'],
-            'update-permission-group' => ['system.permission-group.edit', 'system.permission-group.update']
-        ]
+            'عرض مجموعات الصلاحيات'   => ['system.permission-group.index'],
+            'إضافة مجموعة صلاحيات'    => ['system.permission-group.create', 'system.permission-group.store'],
+            'تعديل مجموعة صلاحيات'    => ['system.permission-group.edit', 'system.permission-group.update'],
+        ],
+    ],
+
+    // ===================== الإعدادات =====================
+    [
+        'group_title' => __('الإعدادات'),
+        'name' => __('إعدادات المنشأة'),
+        'permissions' => [
+            'إدارة إعدادات المنشأة' => ['system.center-settings.index', 'system.center-settings.update'],
+        ],
     ],
 
     [
-        'group_title' => __('Setting'),
-        'name' => __('Activity Log'),
+        'name' => __('سجل النشاطات'),
         'permissions' => [
-            'view-activity-log'=>['system.activity-log.index','system.activity-log.show'],
-            'view-log-viewer'=>[ 'log-viewer.index'],
-            'git-version-control'=>[ 'system.git-version-control'],
-            'view-shipping-log'=>['system.shipping-log.index','system.shipping-log.show'],
-
-        ]
+            'عرض سجل النشاطات' => ['system.activity-log.index', 'system.activity-log.show'],
+        ],
     ],
 
     [
-        'name' => __('Auth Sessions'),
+        'name' => __('جلسات الدخول'),
         'permissions' => [
-            'view-auth-session' => ['system.auth-sessions.index', 'system.get-auth-session', 'system.auth-sessions.show'],
-            'delete-auth-session' => ['system.auth-sessions.destroy'],
-            'view-log-viewer'=>[ 'log-viewer.index'],
-        ]
-    ],
-    [
-        'group_title' => __('Reports & Analytics'),
-        'name' => __('System Reports'),
-        'permissions' => [
-            'view-reports-hub' => [
-                'system.reports.index',
-                'system.reports.export',
-            ],
-            'view-student-reports' => [
-                'system.reports.students',
-            ],
-            'view-attendance-reports' => [
-                'system.reports.attendance',
-            ],
-            'view-subscription-reports' => [
-                'system.reports.subscriptions',
-            ],
-            'view-invoice-reports' => [
-                'system.reports.invoices',
-            ],
-            'view-payment-reports' => [
-                'system.reports.payments',
-            ],
-            'view-management-summary-report' => [
-                'system.reports.summary',
-            ],
-        ]
+            'عرض جلسات الدخول' => ['system.auth-sessions.index', 'system.get-auth-session', 'system.auth-sessions.show'],
+            'إنهاء جلسة دخول'  => ['system.auth-sessions.destroy'],
+        ],
     ],
 
 ];

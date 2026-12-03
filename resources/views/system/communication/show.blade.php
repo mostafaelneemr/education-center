@@ -87,7 +87,7 @@
                         </div>
                         <div>
                             <span class="text-muted fs-8 d-block">{{ __('الطالب المرتبط') }}</span>
-                            <a href="{{ route('system.child.show', $result->child->id) }}" class="fw-bold text-dark text-hover-info fs-6">
+                            <a href="{{ route('system.center.students.show', $result->child->id) }}" class="fw-bold text-dark text-hover-info fs-6">
                                 {{ $result->child->full_name }}
                             </a>
                         </div>

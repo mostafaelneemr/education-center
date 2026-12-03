@@ -9,9 +9,11 @@ use App\Models\ChildSubscription;
 use App\Models\Classroom;
 use App\Models\Enrollment;
 use App\Models\GradeLevel;
+use App\Models\GroupEnrollment;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\FeePlan;
+use App\Models\StudyGroup;
 use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +52,11 @@ class ReportService extends BaseService
     public function getStudentEnrollmentReport(array $filters = [], int $perPage = 25): array
     {
         $query = Child::with([
+            'gradeLevel',
+            'groupEnrollments' => function ($q) {
+                $q->where('status', 'active')->latest('id');
+            },
+            'groupEnrollments.group',
             'enrollments' => function ($q) {
                 $q->latest('id');
             },
@@ -79,6 +86,14 @@ class ReportService extends BaseService
             $query->where('status', $filters['status']);
         }
 
+        // فلتر المجموعة الدراسية للسنتر
+        if (!empty($filters['study_group_id'])) {
+            $query->whereHas('groupEnrollments', function ($q) use ($filters) {
+                $q->where('study_group_id', $filters['study_group_id'])
+                  ->where('status', 'active');
+            });
+        }
+
         // فلتر الفصل الدراسي
         if (!empty($filters['classroom_id'])) {
             $query->whereHas('enrollments', function ($q) use ($filters) {
@@ -94,10 +109,13 @@ class ReportService extends BaseService
             });
         }
 
-        // فلتر المرحلة الدراسية
+        // فلتر المرحلة / الصف الدراسي
         if (!empty($filters['grade_level_id'])) {
-            $query->whereHas('enrollments', function ($q) use ($filters) {
-                $q->where('grade_level_id', $filters['grade_level_id']);
+            $query->where(function ($q) use ($filters) {
+                $q->where('grade_level_id', $filters['grade_level_id'])
+                  ->orWhereHas('enrollments', function ($e) use ($filters) {
+                      $e->where('grade_level_id', $filters['grade_level_id']);
+                  });
             });
         }
 
@@ -124,6 +142,7 @@ class ReportService extends BaseService
                 'inactive_students' => $inactiveStudents,
             ],
             'classrooms'    => Classroom::orderBy('name_ar')->get(),
+            'studyGroups'   => StudyGroup::where('status', 'active')->orderBy('name_ar')->get(),
             'gradeLevels'   => GradeLevel::orderBy('name_ar')->get(),
             'academicYears' => AcademicYear::orderBy('id', 'desc')->get(),
             'filters'       => $filters,
@@ -439,16 +458,23 @@ class ReportService extends BaseService
         $fromDate = $filters['date_from'] ?? Carbon::today()->startOfMonth()->toDateString();
         $toDate   = $filters['date_to'] ?? Carbon::today()->toDateString();
 
-        // أ. المؤشرات الأكاديمية والطلاب
+        // أ. المؤشرات الأكاديمية والطلاب (مجموعات السنتر + التسجيلات القديمة)
         $totalEnrolled = Child::current()
-            ->whereHas('enrollments', function ($q) {
-                $q->where('status', 'active');
+            ->where(function ($q) {
+                $q->whereHas('groupEnrollments', function ($g) {
+                    $g->where('status', 'active');
+                })->orWhereHas('enrollments', function ($e) {
+                    $e->where('status', 'active');
+                });
             })->count();
 
-        $newEnrollments = Enrollment::where('status', 'active')
+        $newGroupChildIds = GroupEnrollment::where('status', 'active')
+            ->whereBetween('start_date', [$fromDate, $toDate])
+            ->pluck('child_id');
+        $newLegacyChildIds = Enrollment::where('status', 'active')
             ->whereBetween('enrollment_date', [$fromDate, $toDate])
-            ->distinct('child_id')
-            ->count('child_id');
+            ->pluck('child_id');
+        $newEnrollments = $newGroupChildIds->merge($newLegacyChildIds)->unique()->count();
 
         $withdrawnStudents = Child::whereIn('status', Child::INACTIVE_STATUSES)->count();
 
@@ -466,14 +492,16 @@ class ReportService extends BaseService
         $absentDays  = (int) ($attendanceStats['absent'] ?? 0) + (int) ($attendanceStats['excused'] ?? 0) + (int) ($attendanceStats['sick'] ?? 0);
         $overallAttendanceRate = $totalAttendanceRecords > 0 ? round(($presentDays / $totalAttendanceRecords) * 100, 1) : 0.0;
 
-        // ج. مؤشرات الاشتراكات
+        // ج. مؤشرات الاشتراكات (الباقات + تسجيلات المجموعات النشطة بالسنتر)
         $today = Carbon::today();
         $activeSubs = ChildSubscription::where('status', 'active')
             ->where(function ($q) use ($today) {
                 $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today);
-            })->count();
+            })->count()
+            + GroupEnrollment::where('status', 'active')->count();
 
-        $subsStartedInPeriod = ChildSubscription::whereBetween('start_date', [$fromDate, $toDate])->count();
+        $subsStartedInPeriod = ChildSubscription::whereBetween('start_date', [$fromDate, $toDate])->count()
+            + GroupEnrollment::whereBetween('start_date', [$fromDate, $toDate])->count();
 
         // د. المؤشرات المالية المعتمدة
         $invoicesInPeriod = Invoice::whereNotIn('status', [Invoice::STATUS_CANCELLED, Invoice::STATUS_VOID])
@@ -580,6 +608,10 @@ class ReportService extends BaseService
             foreach ($reportData['records'] as $student) {
                 $primaryGuardian = $student->guardians->first();
                 $activeEnrollment = $student->enrollments->where('status', 'active')->first() ?? $student->enrollments->first();
+                $activeGroupNames = $student->groupEnrollments
+                    ->map(fn ($ge) => $ge->group?->name_ar)
+                    ->filter()
+                    ->implode('، ');
 
                 fputcsv($handle, [
                     $this->sanitizeForCsv($student->student_code),
@@ -588,8 +620,8 @@ class ReportService extends BaseService
                     $this->sanitizeForCsv(__($student->gender)),
                     $this->sanitizeForCsv($student->dob?->format('Y-m-d') ?? ''),
                     $this->sanitizeForCsv($student->national_id_or_birth_cert_no ?? ''),
-                    $this->sanitizeForCsv($activeEnrollment?->classroom?->name ?? ''),
-                    $this->sanitizeForCsv($activeEnrollment?->gradeLevel?->name ?? ''),
+                    $this->sanitizeForCsv($activeGroupNames ?: ($activeEnrollment?->classroom?->name ?? '')),
+                    $this->sanitizeForCsv($student->gradeLevel?->name_ar ?? ($activeEnrollment?->gradeLevel?->name ?? '')),
                     $this->sanitizeForCsv($activeEnrollment?->academicYear?->name ?? ''),
                     $this->sanitizeForCsv($student->admission_date?->format('Y-m-d') ?? ''),
                     $this->sanitizeForCsv(__($student->status)),

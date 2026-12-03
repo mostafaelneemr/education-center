@@ -34,6 +34,7 @@ class ReportFilterRequest extends FormRequest
             'from_date'        => 'nullable|date',
             'to_date'          => 'nullable|date|after_or_equal:from_date',
             'classroom_id'     => 'nullable|integer',
+            'study_group_id'   => 'nullable|integer',
             'academic_year_id' => 'nullable|integer',
             'grade_level_id'   => 'nullable|integer',
             'fee_plan_id'      => 'nullable|integer',

@@ -213,7 +213,7 @@ class PermissionGroupService extends BaseService
 
     public function permissions($permission = false)
     {
-        $permissions = \Illuminate\Support\Facades\File::getRequire('../app/Modules/System/Permissions.php');
+        $permissions = \Illuminate\Support\Facades\File::getRequire(app_path('Modules/System/Permissions.php'));
         return $permission ? isset($permissions[$permission]) ? $permissions[$permission] : false : $permissions;
     }
 

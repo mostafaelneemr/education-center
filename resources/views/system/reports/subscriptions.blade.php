@@ -143,7 +143,7 @@
                                     <td>
                                         <span class="badge badge-light-primary fw-bolder">{{ $sub->feePlan?->name ?? '--' }}</span>
                                     </td>
-                                    <td>{{ number_format($sub->agreed_price, 2) }} <span class="fs-8 text-muted">{{ __('ر.س') }}</span></td>
+                                    <td>{{ number_format($sub->agreed_price, 2) }} <span class="fs-8 text-muted">{{ __(center_currency()) }}</span></td>
                                     <td>{{ $sub->start_date?->format('Y-m-d') ?? '--' }}</td>
                                     <td>
                                         <div>{{ $sub->end_date?->format('Y-m-d') ?? __('مفتوح') }}</div>

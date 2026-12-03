@@ -151,10 +151,12 @@ class UserService extends BaseService
     {
         $this->pageTitle('Create User');
         $this->breadcrumb('User', 'system.user.index');
+        $country = \App\Support\CenterProfile::country();
+        $phoneCode = ltrim((string) \App\Support\CenterProfile::get('phone_code'), '+') ?: '20';
         $this->otherData([
             'PermissionGroup' => (new PermissionGroupService($this->permission_group_repository))->permissionArray(),
-            'telephone_code' => '966',
-            'code' => 'sa'
+            'telephone_code' => $phoneCode,
+            'code' => $country
         ]);
         return $this->retunData;
     }
@@ -167,12 +169,14 @@ class UserService extends BaseService
         $this->breadcrumb('User', 'system.user.index');
 
         $this->otherData(['result' => $user]);
+        $defaultCountry = \App\Support\CenterProfile::country();
+        $defaultCode = ltrim((string) \App\Support\CenterProfile::get('phone_code'), '+') ?: '20';
 
         $this->otherData([
             'PermissionGroup' => (new PermissionGroupService($this->permission_group_repository))->permissionArray(),
             'telephone' => strlen($user->mobile) < 12 ? $user->mobile : substr($user->mobile, 3),
-            'telephone_code' => strlen($user->mobile) < 12 ? '966' : substr($user->mobile, 0, 3),
-            'code' => $this->getCode($user->mobile)
+            'telephone_code' => strlen($user->mobile) < 12 ? $defaultCode : substr($user->mobile, 0, 3),
+            'code' => $user->mobile ? ($this->getCode($user->mobile) ?: $defaultCountry) : $defaultCountry
 
         ]);
 

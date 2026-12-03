@@ -10,8 +10,10 @@ use App\Models\ChildSubscription;
 use App\Models\Classroom;
 use App\Models\Enrollment;
 use App\Models\GradeLevel;
+use App\Models\GroupEnrollment;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\StudyGroup;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -60,8 +62,10 @@ class DashboardService extends BaseService
             'alerts'        => [],
         ];
 
-        // 1. مؤشرات الطلاب والتسجيل - تتطلب صلاحية عرض الأطفال أو التسجيل
+        // 1. مؤشرات الطلاب والتسجيل - تتطلب صلاحية عرض الطلاب أو المجموعات أو التسجيل
         $canViewStudents = empty($userPermissions) ||
+            userCan('system.center.students.index') ||
+            userCan('system.center.groups.index') ||
             userCan('system.child.index') ||
             userCan('system.enrollment.index');
 
@@ -112,55 +116,98 @@ class DashboardService extends BaseService
      */
     public function getStudentMetrics(array $period): array
     {
-        // أ. إجمالي الأطفال النشطين المسجلين حالياً (تجنب احتساب الطفل مرتين إذا كان لديه أكثر من تسجيل)
+        // أ. إجمالي الطلاب النشطين المسجلين حالياً في المجموعات (أو الفصول القديمة) بدون تكرار
         $totalActiveStudents = Child::current()
-            ->whereHas('enrollments', function ($q) {
-                $q->where('status', 'active');
+            ->where(function ($q) {
+                $q->whereHas('groupEnrollments', function ($g) {
+                    $g->where('status', 'active');
+                })->orWhereHas('enrollments', function ($e) {
+                    $e->where('status', 'active');
+                });
             })
             ->count();
 
-        // ب. إجمالي كافة الأطفال المسجلين في النظام (نشط وغير نشط)
+        // ب. إجمالي كافة الطلاب المسجلين في النظام (نشط وغير نشط)
         $totalChildrenCount = Child::count();
 
-        // ج. التسجيلات الجديدة خلال الفترة المحددة
-        $newEnrollments = Enrollment::where('status', 'active')
+        // ج. التسجيلات الجديدة خلال الفترة المحددة (مجموعات السنتر + التسجيلات القديمة)
+        $newGroupChildIds = GroupEnrollment::where('status', 'active')
+            ->whereBetween('start_date', [$period['from_date'], $period['to_date']])
+            ->pluck('child_id');
+        $newLegacyChildIds = Enrollment::where('status', 'active')
             ->whereBetween('enrollment_date', [$period['from_date'], $period['to_date']])
-            ->distinct('child_id')
-            ->count('child_id');
+            ->pluck('child_id');
+        $newEnrollments = $newGroupChildIds->merge($newLegacyChildIds)->unique()->count();
 
         // د. الطلاب المنسحبون أو غير النشطين (حسب الحالة المعتمدة في النظام)
         $withdrawnStudents = Child::whereIn('status', Child::INACTIVE_STATUSES)->count();
 
-        // هـ. توزيع الطلاب حسب الفصول الدراسية النشطة
-        $classroomDistribution = Classroom::withCount(['enrollments' => function ($q) {
-                $q->where('status', 'active');
-            }])
-            ->orderBy('enrollments_count', 'desc')
-            ->take(8)
-            ->get()
-            ->map(function ($classroom) {
-                return [
-                    'id'       => $classroom->id,
-                    'name'     => $classroom->name_ar ?: $classroom->name_en,
-                    'count'    => (int) $classroom->enrollments_count,
-                    'capacity' => (int) $classroom->capacity,
-                ];
-            });
+        // هـ. توزيع الطلاب حسب المجموعات الدراسية النشطة (مع الرجوع للفصول القديمة إن لم توجد مجموعات)
+        $hasStudyGroups = StudyGroup::where('status', 'active')->exists();
+        if ($hasStudyGroups) {
+            $classroomDistribution = StudyGroup::where('status', 'active')
+                ->withCount('activeEnrollments')
+                ->orderBy('active_enrollments_count', 'desc')
+                ->take(8)
+                ->get()
+                ->map(function ($group) {
+                    return [
+                        'id'       => $group->id,
+                        'name'     => $group->name_ar ?: $group->name_en,
+                        'count'    => (int) $group->active_enrollments_count,
+                        'capacity' => (int) $group->max_capacity,
+                    ];
+                });
+        } else {
+            $classroomDistribution = Classroom::withCount(['enrollments' => function ($q) {
+                    $q->where('status', 'active');
+                }])
+                ->orderBy('enrollments_count', 'desc')
+                ->take(8)
+                ->get()
+                ->map(function ($classroom) {
+                    return [
+                        'id'       => $classroom->id,
+                        'name'     => $classroom->name_ar ?: $classroom->name_en,
+                        'count'    => (int) $classroom->enrollments_count,
+                        'capacity' => (int) $classroom->capacity,
+                    ];
+                });
+        }
 
-        // و. توزيع الطلاب حسب المرحلة / الصف الدراسي
-        $gradeDistribution = GradeLevel::withCount(['enrollments' => function ($q) {
-                $q->where('status', 'active');
-            }])
-            ->having('enrollments_count', '>', 0)
-            ->orderBy('enrollments_count', 'desc')
-            ->take(6)
-            ->get()
-            ->map(function ($grade) {
+        // و. توزيع الطلاب حسب الصف الدراسي
+        if ($hasStudyGroups) {
+            $gradeCounts = Child::current()
+                ->whereNotNull('grade_level_id')
+                ->select('grade_level_id', DB::raw('COUNT(id) as total'))
+                ->groupBy('grade_level_id')
+                ->orderByDesc('total')
+                ->take(6)
+                ->pluck('total', 'grade_level_id');
+
+            $gradesById = GradeLevel::whereIn('id', $gradeCounts->keys())->get()->keyBy('id');
+            $gradeDistribution = $gradeCounts->map(function ($count, $gradeId) use ($gradesById) {
+                $grade = $gradesById->get($gradeId);
                 return [
-                    'name'  => $grade->name_ar ?: $grade->name_en,
-                    'count' => (int) $grade->enrollments_count,
+                    'name'  => $grade ? ($grade->name_ar ?: $grade->name_en) : '#' . $gradeId,
+                    'count' => (int) $count,
                 ];
-            });
+            })->values();
+        } else {
+            $gradeDistribution = GradeLevel::withCount(['enrollments' => function ($q) {
+                    $q->where('status', 'active');
+                }])
+                ->having('enrollments_count', '>', 0)
+                ->orderBy('enrollments_count', 'desc')
+                ->take(6)
+                ->get()
+                ->map(function ($grade) {
+                    return [
+                        'name'  => $grade->name_ar ?: $grade->name_en,
+                        'count' => (int) $grade->enrollments_count,
+                    ];
+                });
+        }
 
         // ز. اتجاه حركة التسجيل لآخر 6 أشهر
         $enrollmentTrends = $this->getMonthlyEnrollmentTrends(6);
@@ -552,11 +599,17 @@ class DashboardService extends BaseService
             $monthKey = $date->format('Y-m');
             $monthLabel = $date->translatedFormat('M Y');
 
-            $count = Enrollment::where('status', 'active')
+            $groupChildIds = GroupEnrollment::where('status', 'active')
+                ->whereYear('start_date', $date->year)
+                ->whereMonth('start_date', $date->month)
+                ->pluck('child_id');
+
+            $legacyChildIds = Enrollment::where('status', 'active')
                 ->whereYear('enrollment_date', $date->year)
                 ->whereMonth('enrollment_date', $date->month)
-                ->distinct('child_id')
-                ->count('child_id');
+                ->pluck('child_id');
+
+            $count = $groupChildIds->merge($legacyChildIds)->unique()->count();
 
             $labels[] = $monthLabel;
             $data[]   = $count;

@@ -54,7 +54,7 @@
             <!-- Header for Print & Display -->
             <div class="d-flex justify-content-between align-items-start border-bottom pb-6 mb-6">
                 <div>
-                    <h2 class="fw-bolder text-dark mb-1">{{ __('نظام إدارة المركز التعليمي والحضانة') }}</h2>
+                    <h2 class="fw-bolder text-dark mb-1">{{ \App\Support\CenterProfile::centerName() ?: brand_name() }}</h2>
                     <h4 class="text-primary fw-bold mb-2">{{ __('تقرير الملخص التنفيذي والإداري الشامل') }}</h4>
                     <div class="text-muted fs-7">
                         <span><i class="fa fa-calendar-alt me-1"></i> {{ __('فترة التقرير:') }} <strong>{{ $period['from_date'] }}</strong> {{ __('إلى') }} <strong>{{ $period['to_date'] }}</strong></span>
@@ -157,7 +157,7 @@
                         <thead class="bg-light">
                             <tr class="fw-bolder text-muted">
                                 <th>{{ __('المؤشر المالي') }}</th>
-                                <th class="text-end">{{ __('القيمة المعتمدة (ر.س)') }}</th>
+                                <th class="text-end">{{ __('القيمة المعتمدة') }} ({{ __(center_currency()) }})</th>
                                 <th>{{ __('الملاحظات والتوضيحات') }}</th>
                             </tr>
                         </thead>

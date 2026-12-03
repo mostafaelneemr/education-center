@@ -27,7 +27,7 @@
             <div class="card bg-light-primary border-0 shadow-sm">
                 <div class="card-body p-4">
                     <span class="text-primary fw-bolder fs-7 d-block mb-1">{{ __('إجمالي الفواتير الصادرة') }}</span>
-                    <div class="fs-2hx fw-bolder text-dark">{{ number_format($summary['total_invoiced'], 2) }} <span class="fs-7 text-muted">{{ __('ر.س') }}</span></div>
+                    <div class="fs-2hx fw-bolder text-dark">{{ number_format($summary['total_invoiced'], 2) }} <span class="fs-7 text-muted">{{ __(center_currency()) }}</span></div>
                     <span class="text-muted fs-8">{{ __('عدد الفواتير:') }} {{ $summary['total_count'] }}</span>
                 </div>
             </div>
@@ -36,7 +36,7 @@
             <div class="card bg-light-success border-0 shadow-sm">
                 <div class="card-body p-4">
                     <span class="text-success fw-bolder fs-7 d-block mb-1">{{ __('إجمالي المسدد فعلياً') }}</span>
-                    <div class="fs-2hx fw-bolder text-dark">{{ number_format($summary['total_paid'], 2) }} <span class="fs-7 text-muted">{{ __('ر.س') }}</span></div>
+                    <div class="fs-2hx fw-bolder text-dark">{{ number_format($summary['total_paid'], 2) }} <span class="fs-7 text-muted">{{ __(center_currency()) }}</span></div>
                     <span class="text-muted fs-8">{{ __('دفعات مسددة ومخصصة للفواتير') }}</span>
                 </div>
             </div>
@@ -45,7 +45,7 @@
             <div class="card bg-light-danger border-0 shadow-sm">
                 <div class="card-body p-4">
                     <span class="text-danger fw-bolder fs-7 d-block mb-1">{{ __('إجمالي المتبقي المستحق') }}</span>
-                    <div class="fs-2hx fw-bolder text-danger">{{ number_format($summary['total_balance_due'], 2) }} <span class="fs-7 text-muted">{{ __('ر.س') }}</span></div>
+                    <div class="fs-2hx fw-bolder text-danger">{{ number_format($summary['total_balance_due'], 2) }} <span class="fs-7 text-muted">{{ __(center_currency()) }}</span></div>
                     <span class="text-muted fs-8">{{ __('أرصدة مدينة غير محصلة') }}</span>
                 </div>
             </div>
@@ -69,7 +69,7 @@
         <div class="card-body p-4">
             <form action="{{ route('system.reports.invoices') }}" method="GET" class="row g-3 align-items-end">
                 <div class="col-lg-3 col-md-4">
-                    <label class="form-label text-muted fs-7 fw-bolder">{{ __('بحث (رقم الفاتورة / اسم الطفل)') }}</label>
+                    <label class="form-label text-muted fs-7 fw-bolder">{{ __('بحث (رقم الفاتورة / اسم الطالب)') }}</label>
                     <input type="text" name="search" class="form-control form-control-solid" placeholder="{{ __('اكتب للبحث...') }}" value="{{ $filters['search'] ?? '' }}">
                 </div>
                 <div class="col-lg-2 col-md-4">
@@ -117,7 +117,7 @@
                         <thead>
                             <tr class="text-start text-muted fw-bolder fs-7 text-uppercase gs-0 bg-light">
                                 <th class="ps-4">{{ __('رقم الفاتورة') }}</th>
-                                <th>{{ __('الطفل') }}</th>
+                                <th>{{ __('الطالب') }}</th>
                                 <th>{{ __('ولي الأمر') }}</th>
                                 <th>{{ __('تاريخ الإصدار') }}</th>
                                 <th>{{ __('تاريخ الاستحقاق') }}</th>

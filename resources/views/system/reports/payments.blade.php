@@ -27,7 +27,7 @@
             <div class="card bg-light-success border-0 shadow-sm">
                 <div class="card-body p-4">
                     <span class="text-success fw-bolder fs-7 d-block mb-1">{{ __('إجمالي المتحصلات الفعلية') }}</span>
-                    <div class="fs-2hx fw-bolder text-dark">{{ number_format($summary['total_collected'], 2) }} <span class="fs-7 text-muted">{{ __('ر.س') }}</span></div>
+                    <div class="fs-2hx fw-bolder text-dark">{{ number_format($summary['total_collected'], 2) }} <span class="fs-7 text-muted">{{ __(center_currency()) }}</span></div>
                     <span class="text-muted fs-8">{{ __('سندات قبض مكتملة') }}</span>
                 </div>
             </div>
@@ -36,7 +36,7 @@
             <div class="card bg-light-danger border-0 shadow-sm">
                 <div class="card-body p-4">
                     <span class="text-danger fw-bolder fs-7 d-block mb-1">{{ __('إجمالي المبالغ المستردة') }}</span>
-                    <div class="fs-2hx fw-bolder text-danger">{{ number_format($summary['total_refunded'], 2) }} <span class="fs-7 text-muted">{{ __('ر.س') }}</span></div>
+                    <div class="fs-2hx fw-bolder text-danger">{{ number_format($summary['total_refunded'], 2) }} <span class="fs-7 text-muted">{{ __(center_currency()) }}</span></div>
                     <span class="text-muted fs-8">{{ __('استردادات وعمليات عكس') }}</span>
                 </div>
             </div>
@@ -148,7 +148,7 @@
                                     <td>{{ $pmt->payment_date?->format('Y-m-d') }}</td>
                                     <td>
                                         <span class="fs-6 fw-bolder text-dark">{{ number_format($pmt->amount, 2) }}</span>
-                                        <span class="fs-8 text-muted">{{ __('ر.س') }}</span>
+                                        <span class="fs-8 text-muted">{{ __(center_currency()) }}</span>
                                     </td>
                                     <td>
                                         <span class="badge badge-light-primary fw-bolder">{{ __($pmt->payment_method) }}</span>

@@ -503,8 +503,8 @@
         @endif
     });
     const x = $(".add_telephone").intlTelInput({
-        onlyCountries: ['sa', 'kw', 'ae', 'bh', 'om', 'qa'],
-        initialCountry: '{{ $code ?? 'sa' }}',
+        onlyCountries: ['eg', 'sa', 'kw', 'ae', 'bh', 'om', 'qa'],
+        initialCountry: '{{ $code ?? \App\Support\CenterProfile::country() }}',
         separateDialCode: true,
         formatOnDisplay: false,
         autoHideDialCode: false

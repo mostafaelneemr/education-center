@@ -68,7 +68,7 @@
                             <span class="badge badge-light-primary"><i class="fa fa-user-check text-primary"></i></span>
                         </div>
                         <div class="fs-2hx fw-bolder text-dark mb-1">{{ number_format($metrics['students']['total_active_students']) }}</div>
-                        <span class="text-muted fs-7">{{ __('إجمالي المسجلين فعلياً في الفصول') }}</span>
+                        <span class="text-muted fs-7">{{ __('إجمالي المسجلين فعلياً في المجموعات') }}</span>
                     </div>
                 </div>
             </div>
@@ -103,7 +103,7 @@
                 <div class="card bg-light-info border-0 h-100">
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="text-info fw-bolder fs-6">{{ __('إجمالي قاعدة بيانات الأطفال') }}</span>
+                            <span class="text-info fw-bolder fs-6">{{ __('إجمالي قاعدة بيانات الطلاب') }}</span>
                             <span class="badge badge-light-info"><i class="fa fa-database text-info"></i></span>
                         </div>
                         <div class="fs-2hx fw-bolder text-dark mb-1">{{ number_format($metrics['students']['total_children_count']) }}</div>
@@ -316,7 +316,7 @@
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-body p-4 border-start border-4 border-primary">
                         <span class="text-muted fw-bold fs-7 d-block mb-1">{{ __('إجمالي الفواتير الصادرة') }}</span>
-                        <div class="fs-2hx fw-bolder text-dark">{{ number_format($metrics['finance']['total_invoiced'], 2) }} <span class="fs-6 text-muted">{{ __('ر.س') }}</span></div>
+                        <div class="fs-2hx fw-bolder text-dark">{{ number_format($metrics['finance']['total_invoiced'], 2) }} <span class="fs-6 text-muted">{{ __(center_currency()) }}</span></div>
                         <div class="text-muted fs-8 mt-2">{{ __('عدد الفواتير الصادرة:') }} {{ $metrics['finance']['invoices_count'] }}</div>
                     </div>
                 </div>
@@ -329,7 +329,7 @@
                             <span class="text-muted fw-bold fs-7">{{ __('إجمالي المتحصلات الفعلية') }}</span>
                             <span class="badge badge-light-success fw-bolder">{{ $metrics['finance']['collection_rate'] }}%</span>
                         </div>
-                        <div class="fs-2hx fw-bolder text-success">{{ number_format($metrics['finance']['total_collected'], 2) }} <span class="fs-6 text-muted">{{ __('ر.س') }}</span></div>
+                        <div class="fs-2hx fw-bolder text-success">{{ number_format($metrics['finance']['total_collected'], 2) }} <span class="fs-6 text-muted">{{ __(center_currency()) }}</span></div>
                         <div class="text-muted fs-8 mt-2">{{ __('سندات القبض المكتملة:') }} {{ $metrics['finance']['payments_count'] }}</div>
                     </div>
                 </div>
@@ -339,7 +339,7 @@
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-body p-4 border-start border-4 border-danger">
                         <span class="text-muted fw-bold fs-7 d-block mb-1">{{ __('إجمالي الذمم المستحقة') }}</span>
-                        <div class="fs-2hx fw-bolder text-danger">{{ number_format($metrics['finance']['total_outstanding'], 2) }} <span class="fs-6 text-muted">{{ __('ر.س') }}</span></div>
+                        <div class="fs-2hx fw-bolder text-danger">{{ number_format($metrics['finance']['total_outstanding'], 2) }} <span class="fs-6 text-muted">{{ __(center_currency()) }}</span></div>
                         <div class="text-muted fs-8 mt-2">{{ __('الأرصدة المتبقية على الفواتير القائمة') }}</div>
                     </div>
                 </div>
@@ -349,7 +349,7 @@
                 <div class="card shadow-sm border-0 h-100">
                     <div class="card-body p-4 border-start border-4 border-warning">
                         <span class="text-muted fw-bold fs-7 d-block mb-1">{{ __('فواتير متأخرة عن موعدها') }}</span>
-                        <div class="fs-2hx fw-bolder text-warning">{{ number_format($metrics['finance']['overdue_balance'], 2) }} <span class="fs-6 text-muted">{{ __('ر.س') }}</span></div>
+                        <div class="fs-2hx fw-bolder text-warning">{{ number_format($metrics['finance']['overdue_balance'], 2) }} <span class="fs-6 text-muted">{{ __(center_currency()) }}</span></div>
                         <div class="text-muted fs-8 mt-2">
                             <span><i class="fa fa-exclamation-triangle text-warning me-1"></i> {{ __('عدد الفواتير المتأخرة:') }} {{ $metrics['finance']['overdue_count'] }}</span>
                         </div>
@@ -575,7 +575,7 @@
             if (collectionEl) {
                 var collectionOptions = {
                     series: [{
-                        name: "{{ __('المتحصلات (ر.س)') }}",
+                        name: "{{ __('المتحصلات') }} ({{ __(center_currency()) }})",
                         data: @json($metrics['finance']['collection_trends']['data'])
                     }],
                     chart: {
@@ -599,7 +599,7 @@
                     tooltip: {
                         y: {
                             formatter: function (val) {
-                                return val.toLocaleString() + " {{ __('ر.س') }}";
+                                return val.toLocaleString() + " {{ __(center_currency()) }}";
                             }
                         }
                     }

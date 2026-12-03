@@ -13,7 +13,11 @@
                 @if($student->school_name)<div class="mb-2"><i class="fa fa-school text-muted me-2"></i> {{ $student->school_name }}</div>@endif
                 @if($student->branch)<div class="mb-2"><i class="fa fa-building text-muted me-2"></i> {{ $student->branch->name }}</div>@endif
                 @foreach ($student->guardians as $guardian)
-                    <div class="mb-2"><i class="fa fa-user-friends text-muted me-2"></i> {{ $guardian->full_name }} · <span dir="ltr">{{ $guardian->phone_primary }}</span></div>
+                    <div class="mb-2">
+                        <i class="fa fa-user-friends text-muted me-2"></i>
+                        <a href="{{ route('system.guardian.show', $guardian->id) }}" class="fw-bold text-gray-800 text-hover-primary">{{ $guardian->full_name }}</a>
+                        · <span dir="ltr">{{ $guardian->phone_primary }}</span>
+                    </div>
                 @endforeach
                 @if($student->notes)<div class="text-gray-700 mt-4">{{ $student->notes }}</div>@endif
                 <a href="{{ route('system.center.students.edit', $student->id) }}" class="btn btn-light btn-sm mt-5"><i class="fa fa-edit"></i> تعديل البيانات</a>

@@ -67,6 +67,17 @@
                         <option value="suspended" {{ ($filters['status'] ?? '') === 'suspended' ? 'selected' : '' }}>{{ __('معلق') }}</option>
                     </select>
                 </div>
+                @if(isset($studyGroups) && $studyGroups->isNotEmpty())
+                <div class="col-lg-2 col-md-4">
+                    <label class="form-label text-muted fs-7 fw-bolder">{{ __('المجموعة الدراسية') }}</label>
+                    <select name="study_group_id" class="form-select form-control-solid">
+                        <option value="">{{ __('كافة المجموعات') }}</option>
+                        @foreach($studyGroups as $sg)
+                            <option value="{{ $sg->id }}" {{ ($filters['study_group_id'] ?? '') == $sg->id ? 'selected' : '' }}>{{ $sg->name_ar ?: $sg->name_en }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                @else
                 <div class="col-lg-2 col-md-4">
                     <label class="form-label text-muted fs-7 fw-bolder">{{ __('الفصل الدراسي') }}</label>
                     <select name="classroom_id" class="form-select form-control-solid">
@@ -76,6 +87,7 @@
                         @endforeach
                     </select>
                 </div>
+                @endif
                 <div class="col-lg-2 col-md-4">
                     <label class="form-label text-muted fs-7 fw-bolder">{{ __('تاريخ القبول من') }}</label>
                     <input type="date" name="date_from" class="form-control form-control-solid" value="{{ $filters['date_from'] ?? '' }}">
@@ -113,8 +125,8 @@
                                 <th>{{ __('اسم الطالب') }}</th>
                                 <th>{{ __('الجنس') }}</th>
                                 <th>{{ __('تاريخ الميلاد') }}</th>
-                                <th>{{ __('الفصل الحالي') }}</th>
-                                <th>{{ __('العام الأكاديمي') }}</th>
+                                <th>{{ __('المجموعات / الفصل') }}</th>
+                                <th>{{ __('الصف / العام') }}</th>
                                 <th>{{ __('تاريخ القبول') }}</th>
                                 <th>{{ __('ولي الأمر الأساسي') }}</th>
                                 <th>{{ __('الحالة') }}</th>
@@ -125,6 +137,7 @@
                             @foreach($records as $student)
                                 @php
                                     $activeEnrollment = $student->enrollments->where('status', 'active')->first() ?? $student->enrollments->first();
+                                    $activeGroups = $student->groupEnrollments->filter(fn ($ge) => $ge->group);
                                     $primaryGuardian = $student->guardians->first();
                                 @endphp
                                 <tr>
@@ -137,7 +150,7 @@
                                                 <img src="{{ $student->photo_asset }}" alt="{{ $student->full_name }}" class="rounded-circle" />
                                             </div>
                                             <div class="d-flex flex-column">
-                                                <span class="text-dark fw-bolder mb-1">{{ $student->full_name }}</span>
+                                                <a href="{{ route('system.center.students.show', $student->id) }}" class="text-dark text-hover-primary fw-bolder mb-1">{{ $student->full_name }}</a>
                                                 <span class="text-muted fs-8">{{ $student->national_id_or_birth_cert_no }}</span>
                                             </div>
                                         </div>
@@ -147,19 +160,31 @@
                                         <div>{{ $student->dob?->format('Y-m-d') ?? '--' }}</div>
                                         <span class="text-muted fs-8">{{ $student->age_formatted }}</span>
                                     </td>
-                                    <td>{{ $activeEnrollment?->classroom?->name ?? '--' }}</td>
-                                    <td>{{ $activeEnrollment?->academicYear?->name ?? '--' }}</td>
+                                    <td>
+                                        @if($activeGroups->isNotEmpty())
+                                            <div class="d-flex flex-wrap gap-1">
+                                                @foreach($activeGroups as $ge)
+                                                    <a href="{{ route('system.center.groups.show', $ge->study_group_id) }}" class="badge badge-light-primary text-hover-primary">{{ $ge->group->name_ar }}</a>
+                                                @endforeach
+                                            </div>
+                                        @else
+                                            {{ $activeEnrollment?->classroom?->name ?? '--' }}
+                                        @endif
+                                    </td>
+                                    <td>{{ $student->gradeLevel?->name_ar ?? ($activeEnrollment?->academicYear?->name ?? '--') }}</td>
                                     <td>{{ $student->admission_date?->format('Y-m-d') ?? '--' }}</td>
                                     <td>
                                         @if($primaryGuardian)
-                                            <div>{{ $primaryGuardian->full_name }}</div>
-                                            <span class="text-muted fs-8">{{ $primaryGuardian->mobile }}</span>
+                                            <div>
+                                                <a href="{{ route('system.guardian.show', $primaryGuardian->id) }}" class="text-gray-800 text-hover-primary">{{ $primaryGuardian->full_name }}</a>
+                                            </div>
+                                            <span class="text-muted fs-8" dir="ltr">{{ $primaryGuardian->phone_primary ?: $primaryGuardian->mobile }}</span>
                                         @else
                                             <span class="text-muted">--</span>
                                         @endif
                                     </td>
                                     <td>
-                                        @if($student->status === 'active')
+                                        @if($student->status === 'active' || $student->status === 'registered')
                                             <span class="badge badge-light-success">{{ __('نشط') }}</span>
                                         @elseif($student->status === 'withdrawn')
                                             <span class="badge badge-light-danger">{{ __('منسحب') }}</span>
@@ -170,7 +195,7 @@
                                         @endif
                                     </td>
                                     <td class="text-end pe-4">
-                                        <a href="{{ route('system.child.show', $student->id) }}" class="btn btn-sm btn-icon btn-light-primary" title="{{ __('الملف الشخصي') }}">
+                                        <a href="{{ route('system.center.students.show', $student->id) }}" class="btn btn-sm btn-icon btn-light-primary" title="{{ __('الملف الشخصي') }}">
                                             <i class="fa fa-eye"></i>
                                         </a>
                                     </td>

@@ -163,7 +163,7 @@
                                                         <img src="{{ $child->photo_asset }}" alt="{{ $child->full_name }}" style="object-fit:cover; width:40px; height:40px; border-radius:50%;" />
                                                     </div>
                                                     <div class="d-flex flex-column">
-                                                        <a href="{{ route('system.child.show', $child->id) }}" class="text-gray-900 fw-bolder text-hover-primary fs-6">
+                                                        <a href="{{ route('system.center.students.show', $child->id) }}" class="text-gray-900 fw-bolder text-hover-primary fs-6">
                                                             {{ $child->full_name }}
                                                         </a>
                                                         <span class="text-muted fs-8">{{ __('DOB') }}: {{ $child->dob ? $child->dob->format('Y-m-d') : '--' }}</span>
