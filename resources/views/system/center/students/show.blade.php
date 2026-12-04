@@ -20,7 +20,10 @@
                     </div>
                 @endforeach
                 @if($student->notes)<div class="text-gray-700 mt-4">{{ $student->notes }}</div>@endif
-                <a href="{{ route('system.center.students.edit', $student->id) }}" class="btn btn-light btn-sm mt-5"><i class="fa fa-edit"></i> تعديل البيانات</a>
+                <div class="d-flex flex-wrap gap-2 mt-5">
+                    <a href="{{ route('system.center.students.edit', $student->id) }}" class="btn btn-light btn-sm"><i class="fa fa-edit"></i> تعديل البيانات</a>
+                    <a href="{{ route('system.invoice.create', ['child_id' => $student->id]) }}" class="btn btn-light-primary btn-sm"><i class="fa fa-file-invoice-dollar"></i> إصدار فاتورة</a>
+                </div>
             </div>
         </div>
     </div>

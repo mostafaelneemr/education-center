@@ -45,6 +45,25 @@ return [
     ],
 
     [
+        'name' => __('جدول المواعيد والحصص والحضور'),
+        'permissions' => [
+            'عرض جدول المواعيد'       => ['system.center.schedules.index'],
+            'إدارة جدول المواعيد'     => ['system.center.schedules.store', 'system.center.schedules.destroy'],
+            'عرض الحصص والحضور'       => ['system.center.sessions.index', 'system.center.sessions.show'],
+            'فتح حصة وتسجيل الحضور'   => ['system.center.sessions.store', 'system.center.sessions.attendance', 'system.center.sessions.check-in', 'system.center.sessions.status'],
+        ],
+    ],
+
+    [
+        'name' => __('حسابات ومستحقات المدرسين'),
+        'permissions' => [
+            'عرض كشوف المستحقات'      => ['system.center.settlements.index', 'system.center.settlements.show', 'system.center.settlements.receipt'],
+            'إصدار كشف مستحقات'       => ['system.center.settlements.create', 'system.center.settlements.preview', 'system.center.settlements.store'],
+            'صرف / إلغاء كشف مستحقات' => ['system.center.settlements.pay', 'system.center.settlements.cancel'],
+        ],
+    ],
+
+    [
         'group_title' => __('السنتر التعليمي - الفروع والقاعات'),
         'name' => __('الفروع'),
         'permissions' => [
@@ -69,7 +88,7 @@ return [
         'name' => __('الفواتير'),
         'permissions' => [
             'عرض وطباعة الفواتير' => ['system.invoice.index', 'system.invoice.show', 'system.invoice.print'],
-            'إصدار فاتورة'        => ['system.invoice.create', 'system.invoice.store', 'system.invoice.create-from-subscription'],
+            'إصدار فاتورة'        => ['system.invoice.create', 'system.invoice.store', 'system.invoice.student-billing-info', 'system.invoice.create-from-subscription'],
             'إلغاء فاتورة'        => ['system.invoice.cancel'],
         ],
     ],

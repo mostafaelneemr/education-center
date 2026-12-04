@@ -22,7 +22,50 @@
                         @if($group->session_price !== null)<div>حصة: {{ number_format($group->session_price, 2) }}</div>@endif
                     </td></tr>
                 </table>
-                <a href="{{ route('system.center.groups.edit', $group->id) }}" class="btn btn-light btn-sm mt-5"><i class="fa fa-edit"></i> تعديل المجموعة</a>
+                <div class="d-flex flex-wrap gap-2 mt-5">
+                    <a href="{{ route('system.center.groups.edit', $group->id) }}" class="btn btn-light btn-sm"><i class="fa fa-edit"></i> تعديل المجموعة</a>
+                    <form method="POST" action="{{ route('system.center.sessions.store') }}" class="d-inline">
+                        @csrf
+                        <input type="hidden" name="study_group_id" value="{{ $group->id }}">
+                        <input type="hidden" name="session_date" value="{{ date('Y-m-d') }}">
+                        <button class="btn btn-light-success btn-sm"><i class="fa fa-clipboard-check"></i> فتح حصة اليوم</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-5">
+            <div class="card-header border-0 pt-5"><h4 class="card-title fw-bold m-0"><i class="fa fa-calendar-alt text-primary me-2"></i> مواعيد المجموعة</h4></div>
+            <div class="card-body pt-2">
+                @forelse ($schedules ?? [] as $slot)
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <div>
+                            <div class="fw-bold">{{ $slot->day_name }} · <span dir="ltr">{{ $slot->time_range }}</span></div>
+                            <div class="text-muted fs-8">{{ $slot->room->name ?? '—' }}</div>
+                        </div>
+                        <form method="POST" action="{{ route('system.center.schedules.destroy', $slot->id) }}" onsubmit="return confirm('حذف هذا الموعد؟')">
+                            @csrf
+                            @method('DELETE')
+                            <button class="btn btn-xs btn-icon btn-light-danger"><i class="fa fa-trash"></i></button>
+                        </form>
+                    </div>
+                @empty
+                    <div class="text-muted fs-7 mb-3">لم تُضف مواعيد أسبوعية بعد.</div>
+                @endforelse
+
+                <form method="POST" action="{{ route('system.center.schedules.store') }}" class="mt-4 row g-2">
+                    @csrf
+                    <input type="hidden" name="study_group_id" value="{{ $group->id }}">
+                    <input type="hidden" name="back" value="{{ route('system.center.groups.show', $group->id) }}">
+                    <div class="col-12">
+                        <select name="day_of_week" class="form-select form-select-sm form-select-solid not-select2" required>
+                            @foreach ($days ?? [] as $dn => $dl)<option value="{{ $dn }}">{{ $dl }}</option>@endforeach
+                        </select>
+                    </div>
+                    <div class="col-6"><input type="time" name="start_time" class="form-control form-control-sm form-control-solid" value="16:00" required></div>
+                    <div class="col-6"><input type="time" name="end_time" class="form-control form-control-sm form-control-solid" value="18:00" required></div>
+                    <div class="col-12"><button class="btn btn-sm btn-light-primary w-100"><i class="fa fa-plus"></i> إضافة موعد</button></div>
+                </form>
             </div>
         </div>
     </div>

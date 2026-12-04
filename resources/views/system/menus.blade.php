@@ -28,7 +28,13 @@
     ];
 
     $menu['CenterGroups'] = [
-        'permission' => ['system.center.groups.index', 'system.center.teachers.index'],
+        'permission' => [
+            'system.center.groups.index',
+            'system.center.teachers.index',
+            'system.center.schedules.index',
+            'system.center.sessions.index',
+            'system.center.settlements.index',
+        ],
         'icon' => '<i class="fa fa-layer-group"></i>',
         'text' => 'المجموعات والمدرسون',
         'sub' => [
@@ -39,10 +45,28 @@
                 'icon' => '<i class="fa fa-layer-group"></i>',
             ],
             [
+                'permission' => ['system.center.schedules.index'],
+                'url' => route('system.center.schedules.index'),
+                'text' => 'جدول المواعيد',
+                'icon' => '<i class="fa fa-calendar-alt"></i>',
+            ],
+            [
+                'permission' => ['system.center.sessions.index'],
+                'url' => route('system.center.sessions.index'),
+                'text' => 'الحصص والحضور',
+                'icon' => '<i class="fa fa-clipboard-check"></i>',
+            ],
+            [
                 'permission' => ['system.center.teachers.index'],
                 'url' => route('system.center.teachers.index'),
                 'text' => 'المدرسون',
                 'icon' => '<i class="fa fa-chalkboard-teacher"></i>',
+            ],
+            [
+                'permission' => ['system.center.settlements.index'],
+                'url' => route('system.center.settlements.index'),
+                'text' => 'حسابات المدرسين',
+                'icon' => '<i class="fa fa-calculator"></i>',
             ],
         ],
     ];

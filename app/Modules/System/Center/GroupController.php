@@ -72,10 +72,17 @@ class GroupController extends SystemController
 
     public function show($id)
     {
-        $group = StudyGroup::with(['gradeLevel', 'subject', 'teacher', 'branch', 'room', 'academicYear'])->findOrFail($id);
+        $group = StudyGroup::with(['gradeLevel', 'subject', 'teacher', 'branch', 'room', 'academicYear', 'schedules.room', 'schedules.teacher'])->findOrFail($id);
 
         $this->viewData['pageTitle'] = $group->name_ar;
         $this->viewData['group'] = $group;
+        $this->viewData['schedules'] = $group->schedules;
+        $this->viewData['recentSessions'] = $group->sessions()->withCount([
+            'attendances as present_count' => fn ($q) => $q->whereIn('status', ['present', 'late']),
+            'attendances as absent_count'  => fn ($q) => $q->whereIn('status', ['absent', 'excused']),
+        ])->limit(5)->get();
+        $this->viewData['days'] = \App\Models\GroupSchedule::DAYS;
+        $this->viewData['branchRooms'] = Room::active()->when($group->branch_id, fn ($q) => $q->where('branch_id', $group->branch_id))->orderBy('name')->pluck('name', 'id');
         $this->viewData['active'] = $group->enrollments()->with('student')->where('status', 'active')->orderBy('id')->get();
         $this->viewData['past'] = $group->enrollments()->with('student')->where('status', '!=', 'active')->orderByDesc('end_date')->limit(50)->get();
         $this->viewData['billingTypes'] = GroupEnrollment::BILLING_TYPES;

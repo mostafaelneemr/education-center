@@ -47,6 +47,53 @@ class InvoiceController extends SystemController
     }
 
     /**
+     * جلب ولي الأمر المسؤول والمجموعات النشطة وأسعارها للطالب لتسهيل إصدار الفاتورة
+     */
+    public function studentBillingInfo(Request $request)
+    {
+        $childId = (int) $request->input('child_id');
+        if (!$childId) {
+            return response()->json(['primary_guardian_id' => null, 'enrollments' => []]);
+        }
+
+        $student = \App\Models\Child::with([
+            'guardians',
+            'groupEnrollments' => fn ($q) => $q->where('status', 'active')->with(['group.subject', 'group.teacher']),
+        ])->find($childId);
+
+        if (!$student) {
+            return response()->json(['primary_guardian_id' => null, 'enrollments' => []]);
+        }
+
+        $primaryGuardian = $student->guardians
+            ->sortByDesc(fn ($g) => ((int) ($g->pivot->is_financial_sponsor ?? 0) * 2) + (int) ($g->pivot->is_primary ?? 0))
+            ->first();
+
+        $billingTypes = \App\Models\GroupEnrollment::BILLING_TYPES;
+        $enrollments = $student->groupEnrollments
+            ->filter(fn ($e) => $e->group !== null)
+            ->map(function ($e) use ($billingTypes) {
+                $price = $e->group->priceFor($e->billing_type);
+                return [
+                    'enrollment_id' => $e->id,
+                    'group_id'      => $e->study_group_id,
+                    'group_name'    => $e->group->name_ar,
+                    'subject_name'  => $e->group->subject->name_ar ?? '',
+                    'teacher_name'  => $e->group->teacher->name ?? '',
+                    'billing_type'  => $e->billing_type,
+                    'billing_label' => $billingTypes[$e->billing_type] ?? $e->billing_type,
+                    'price'         => $price !== null ? round((float) $price, 2) : 0.0,
+                ];
+            })
+            ->values();
+
+        return response()->json([
+            'primary_guardian_id' => $primaryGuardian?->id,
+            'enrollments'         => $enrollments,
+        ]);
+    }
+
+    /**
      * حفظ وتأكيد إصدار الفاتورة المالية
      */
     public function store(InvoiceFormRequest $request)

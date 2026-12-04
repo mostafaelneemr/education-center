@@ -113,6 +113,16 @@ class StudyGroup extends GlobalModel
         return $this->enrollments()->where('status', 'active');
     }
 
+    public function schedules(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(GroupSchedule::class, 'study_group_id')->orderBy('day_of_week')->orderBy('start_time');
+    }
+
+    public function sessions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(GroupSession::class, 'study_group_id')->orderByDesc('session_date')->orderByDesc('id');
+    }
+
     public function getAvailableSeatsAttribute(): int
     {
         return max(0, (int) $this->max_capacity - $this->activeEnrollments()->count());

@@ -23,6 +23,16 @@ class Teacher extends GlobalModel
         return $this->hasMany(TeacherAgreement::class)->orderByDesc('effective_from')->orderByDesc('id');
     }
 
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(GroupSession::class, 'teacher_id')->orderByDesc('session_date')->orderByDesc('id');
+    }
+
+    public function settlements(): HasMany
+    {
+        return $this->hasMany(TeacherSettlement::class, 'teacher_id')->orderByDesc('period_to')->orderByDesc('id');
+    }
+
     /**
      * الاتفاق الساري في تاريخ معين: اتفاق المجموعة إن وُجد، وإلا الاتفاق الافتراضي للمدرس
      */

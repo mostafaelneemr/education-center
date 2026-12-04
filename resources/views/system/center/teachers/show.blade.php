@@ -17,7 +17,10 @@
                 @if($teacher->email)<div class="mb-2"><i class="fa fa-envelope text-muted me-2"></i> {{ $teacher->email }}</div>@endif
                 @if($teacher->national_id)<div class="mb-2"><i class="fa fa-id-card text-muted me-2"></i> {{ $teacher->national_id }}</div>@endif
                 @if($teacher->notes)<div class="text-gray-700 mt-4">{{ $teacher->notes }}</div>@endif
-                <a href="{{ route('system.center.teachers.edit', $teacher->id) }}" class="btn btn-light btn-sm mt-5"><i class="fa fa-edit"></i> تعديل البيانات</a>
+                <div class="d-flex flex-wrap gap-2 mt-5">
+                    <a href="{{ route('system.center.teachers.edit', $teacher->id) }}" class="btn btn-light btn-sm"><i class="fa fa-edit"></i> تعديل البيانات</a>
+                    <a href="{{ route('system.center.settlements.create', ['teacher_id' => $teacher->id]) }}" class="btn btn-light-primary btn-sm"><i class="fa fa-calculator"></i> إصدار كشف مستحقات</a>
+                </div>
             </div>
         </div>
 

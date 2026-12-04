@@ -83,6 +83,7 @@ Route::resource('/child-subscription', 'ChildSubscriptionController', ['as' => '
 Route::resource('/fee', 'FeePackageAddonController', ['as' => 'system']);
 
 // إدارة الفواتير المالية
+Route::get('/invoice/student-billing-info', 'InvoiceController@studentBillingInfo')->name('system.invoice.student-billing-info');
 Route::get('/invoice/{invoice}/print', 'InvoiceController@print')->name('system.invoice.print');
 Route::post('/invoice/{invoice}/cancel', 'InvoiceController@cancel')->name('system.invoice.cancel');
 Route::post('/invoice/subscription/{subscription}', 'InvoiceController@createFromSubscription')->name('system.invoice.create-from-subscription');
@@ -148,4 +149,27 @@ Route::prefix('center')->name('system.center.')->namespace('Center')->group(func
     Route::post('enrollments/{enrollment}/withdraw', 'GroupController@withdraw')->name('enrollments.withdraw');
     Route::post('enrollments/{enrollment}/transfer', 'GroupController@transfer')->name('enrollments.transfer');
     Route::resource('students', 'StudentController')->except(['destroy']);
+
+    // جداول المواعيد الأسبوعية وكشف التعارض
+    Route::get('schedules', 'ScheduleController@index')->name('schedules.index');
+    Route::post('schedules', 'ScheduleController@store')->name('schedules.store');
+    Route::delete('schedules/{schedule}', 'ScheduleController@destroy')->name('schedules.destroy');
+
+    // الحصص والحضور بالحصة
+    Route::get('sessions', 'SessionController@index')->name('sessions.index');
+    Route::post('sessions', 'SessionController@store')->name('sessions.store');
+    Route::get('sessions/{session}', 'SessionController@show')->name('sessions.show');
+    Route::post('sessions/{session}/attendance', 'SessionController@saveAttendance')->name('sessions.attendance');
+    Route::post('sessions/{session}/check-in', 'SessionController@checkIn')->name('sessions.check-in');
+    Route::post('sessions/{session}/status', 'SessionController@updateStatus')->name('sessions.status');
+
+    // كشوف حساب وتسويات المدرسين
+    Route::get('settlements', 'SettlementController@index')->name('settlements.index');
+    Route::get('settlements/create', 'SettlementController@create')->name('settlements.create');
+    Route::get('settlements/preview', 'SettlementController@preview')->name('settlements.preview');
+    Route::post('settlements', 'SettlementController@store')->name('settlements.store');
+    Route::get('settlements/{settlement}', 'SettlementController@show')->name('settlements.show');
+    Route::post('settlements/{settlement}/pay', 'SettlementController@markPaid')->name('settlements.pay');
+    Route::post('settlements/{settlement}/cancel', 'SettlementController@cancel')->name('settlements.cancel');
+    Route::get('settlements/{settlement}/receipt', 'SettlementController@receipt')->name('settlements.receipt');
 });
